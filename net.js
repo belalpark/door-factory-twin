@@ -114,7 +114,8 @@
     return edges;
   };
   function pack(runs, box) { var bins = []; runs.slice().sort(function (x, y) { return y - x; }).forEach(function (r) { for (var i = 0; i < bins.length; i++) if (bins[i] >= r) { bins[i] -= r; return; } bins.push(box - r); }); return bins.length; }
-  N.switchFor = function (n) { var need = n + Math.max(2, Math.ceil(n * 0.15)); if (need <= 8) return 8; if (need <= 16) return 16; if (need <= 24) return 24; return 48; };
+  // Smallest switch that leaves two spare ports; a 2U cabinet holds a 24-port patch panel, so up to 24 cameras take a 24-port switch.
+  N.switchFor = function (n) { var need = n + 2; if (need <= 8) return 8; if (need <= 16) return 16; if (n <= 24) return 24; return 48; };
   // Full plan for given cabinets and server.
   N.plan = function (cams, cabs, server, P) {
     P = P || N.P;

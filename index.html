@@ -3,16 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>توأم كاميرات مصنع الأبواب</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<title>مصنع الأبواب وتشكيل المعادن — توزيع الكاميرات</title>
 <style>
 /* Layout idea: a drafting-table workspace. One large stage (plan or 3D), a working panel on the start side, figures in mono. */
 :root{
   --bg:#f3f5f7; --surface:#ffffff; --stage:#e8ecef; --floor:#f8fafb; --ink:#17212b; --muted:#5b6875; --line:#d9e0e6;
   --accent:#0b62a8; --accent-ink:#ffffff; --accent-soft:#e6f0f9; --bad-soft:#fbeceb; --ok:#16845b; --warn:#b7791f; --bad:#c8382f;
   --plan:#33475b; --wall:#1d2a36;
-  --f-body:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif; --f-num:"IBM Plex Mono",Consolas,monospace;
+  --f-body:"Times New Roman",Times,serif; --f-num:"Times New Roman",Times,serif; --brand:#F6B221; --brand-edge:#D99A12; --brand-ink:#141414;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
@@ -22,18 +20,21 @@
   --bg:#0f151b; --surface:#18212a; --stage:#0b1015; --floor:#1b2630; --ink:#e6edf3; --muted:#93a1ae; --line:#2c3a47;
   --accent:#4da3e6; --accent-ink:#06121c; --accent-soft:#17324a; --bad-soft:#3a1f1d; --ok:#3fbf8c; --warn:#e0a845; --bad:#f0655a; --plan:#9fb3c6; --wall:#e6edf3; color-scheme:dark;}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.55;display:flex;flex-direction:column}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;display:flex;flex-direction:column}
 .num{font-family:var(--f-num);font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;min-height:56px;padding:8px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
-.brand .mark{flex:none;width:28px;height:28px;border-radius:8px;background:var(--accent);display:grid;place-items:center}
-.brand .mark::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--accent-ink)}
-.brand h1{margin:0;font-size:15px;font-weight:600;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.brand p{margin:0;color:var(--muted);font-size:12px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand .logo{flex:none;height:38px;width:auto;display:block;border-radius:6px}
+:root[data-theme="dark"] .brand .logo{background:#fff;padding:3px 6px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .brand .logo{background:#fff;padding:3px 6px}}
+.brand .bt{min-width:0;border-inline-start:1px solid var(--line);padding-inline-start:12px}
+.brand h1{margin:0;font-size:18px;font-weight:700;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand p{margin:0;color:var(--muted);font-size:13px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seg{display:inline-flex;gap:2px;padding:2px;border-radius:8px;background:var(--stage)}
 .seg button{border:0;background:transparent;border-radius:6px;padding:0 12px;height:28px;color:var(--muted);font-weight:500;white-space:nowrap}
 .seg button:hover{color:var(--ink)}
@@ -42,7 +43,8 @@ button{cursor:pointer}
 .ibtn:hover{color:var(--ink);border-color:var(--muted)}
 .ibtn:disabled{opacity:.4;cursor:default}
 .ibtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-main{flex:1;min-height:0;display:grid;grid-template-columns:360px minmax(0,1fr);gap:0}
+main{flex:1;min-height:0;display:grid;grid-template-columns:380px minmax(0,1fr);gap:0}
+main.split{grid-template-columns:minmax(380px,50%) minmax(0,1fr)}
 .panel{background:var(--surface);border-inline-end:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
 .grab{display:none}
 .stats{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line)}
@@ -55,7 +57,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:360px minmax(0,1fr);
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:none;border:0;background:transparent;padding:10px 0 8px;border-bottom:2px solid transparent;color:var(--muted);font-weight:500;white-space:nowrap}
 .tabs button:hover{color:var(--ink)}
-.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--brand);font-weight:700}
 .tabbody{flex:1;overflow:auto;padding:12px 16px 16px}
 .tabbody[hidden]{display:none}
 .stage{position:relative;min-height:0;min-width:0;background:var(--stage);overflow:hidden}
@@ -65,14 +67,31 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:360px minmax(0,1fr);
 .tools .seg{background:color-mix(in srgb,var(--surface) 55%,transparent);backdrop-filter:blur(4px)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:32px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:0 12px;font-weight:500;white-space:nowrap}
 .btn:hover{border-color:var(--muted)}
-.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand-edge);font-weight:700}
 .btn.ghost{background:transparent;border-color:transparent;color:var(--muted)} .btn.ghost:hover{color:var(--ink)}
 .btn.danger{color:var(--bad)}
 .btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .legend{position:absolute;bottom:16px;inset-inline-end:16px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 16px;max-width:calc(58% - 32px);z-index:2}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:8px;vertical-align:-1px}
 .legend i.ring{background:transparent;border:1.5px dashed var(--bad);border-radius:50%}
-#editor:not(:empty){border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0 0 8px}
+#editor:not(:empty),#objeditor:not(:empty){border:1px solid var(--accent);border-radius:8px;padding:10px 12px;margin:4px 0 10px;background:var(--surface);box-shadow:0 2px 8px rgba(23,33,43,.08)}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 12px;background:var(--surface)}
+.card h3{margin:0 0 8px;font-size:15px;font-weight:700}
+.secthead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}
+.secthead h2{margin:0;font-size:16px}
+.tip{font-size:13px;color:var(--muted);margin:4px 0 8px}
+.edhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 6px}
+.edhead b{font-size:15px}.edhead span{font-size:12.5px;color:var(--muted)}
+.objrow{display:flex;align-items:center;gap:10px;width:100%;min-height:36px;text-align:start;border:0;border-radius:6px;background:transparent;padding:4px 10px}
+.objrow:hover{background:var(--bg)} .objrow[aria-current="true"]{background:var(--accent-soft)}
+.objrow .nm{flex:1;min-width:0} .objrow .m{font-family:var(--f-num);font-size:12.5px;color:var(--muted);direction:ltr;white-space:nowrap}
+.setgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;align-items:start}
+.setgrid .card{margin:0}
+.sethead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+.sethead h2{margin:0;font-size:16px}
+#execwrap{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+#execwrap img{display:block;width:100%;height:auto}
+details.assume summary{cursor:pointer;font-weight:600;margin:10px 0 6px}
 .hint{position:absolute;bottom:20px;inset-inline-start:16px;font-size:12px;color:var(--muted);z-index:2;max-width:40%;pointer-events:none;background:color-mix(in srgb,var(--stage) 80%,transparent);border-radius:6px;padding:2px 6px}
 #pov{position:absolute;top:64px;inset-inline-start:16px;z-index:3;display:flex;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--accent);border-radius:8px;padding:5px 8px}
 .listbar{display:flex;gap:8px;align-items:center;margin:0 0 6px}
@@ -100,6 +119,7 @@ h2{font-size:13px;font-weight:600;margin:14px 0 6px} h2:first-child{margin-top:0
 .field input[type=range]{width:100%}
 .field input[type=number],.field input[type=text],.field select{width:100%;border:1px solid var(--line);border-radius:5px;background:var(--bg);padding:3px 6px}
 .field .wide{grid-column:2 / 4}
+.field.xy{grid-template-columns:104px 1fr 1fr}
 .field output{font-family:var(--f-num);font-size:12px;direction:ltr;text-align:end}
 .row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .note{font-size:12px;color:var(--muted);border-inline-start:3px solid var(--warn);padding:4px 8px;margin:8px 0;background:var(--bg)}
@@ -156,15 +176,19 @@ td.n,th.n{font-family:var(--f-num);direction:ltr;text-align:end;font-variant-num
   .tools{top:10px;inset-inline-start:10px;max-width:calc(100% - 20px)}
   .tools select{display:none}
   .legend{bottom:22px;inset-inline-end:10px;max-width:calc(100% - 20px)}
+  main.split{grid-template-columns:minmax(0,1fr)}
+  .brand .bt{border:0;padding:0}
+  .brand .logo{height:28px}
+  .brand h1{font-size:15px;white-space:normal;line-height:1.25}
   main:has(.panel.open) .legend,main:has(.panel.open) .tools{display:none}
 }
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span class="mark" aria-hidden="true"></span>
-    <div><h1>توأم كاميرات مصنع الأبواب</h1>
-    <p>factory1.dwg · <span class="num">135 × 40 m</span> · المقاسات والارتفاعات تقديرية</p></div>
+  <div class="brand"><img class="logo" src="aitco-logo.svg" alt="شركة التجارة العالمية المتقدمة AITCO">
+    <div class="bt"><h1>مصنع الأبواب وتشكيل المعادن</h1>
+    <p>توزيع كاميرات المراقبة · <span class="num">135 × 40 m</span> · المقاسات تقديرية</p></div>
   </div>
   <div class="seg" role="group" aria-label="طريقة العرض">
     <button id="v-2d" aria-pressed="true">المخطط</button>
@@ -190,8 +214,7 @@ td.n,th.n{font-family:var(--f-num);direction:ltr;text-align:end;font-variant-num
     <div class="tabs" role="tablist">
       <button role="tab" id="t-cams" aria-selected="true" aria-controls="p-cams">الكاميرات</button>
       <button role="tab" id="t-obj" aria-selected="false" aria-controls="p-obj">المكائن</button>
-      <button role="tab" id="t-net" aria-selected="false" aria-controls="p-net">الشبكة</button>
-      <button role="tab" id="t-blind" aria-selected="false" aria-controls="p-blind">غير المغطى</button>
+      <button role="tab" id="t-net" aria-selected="false" aria-controls="p-net">الكبائن والشبكة</button>
       <button role="tab" id="t-set" aria-selected="false" aria-controls="p-set">الإعدادات</button>
     </div>
     <div class="tabbody" id="p-cams" role="tabpanel">
@@ -199,71 +222,66 @@ td.n,th.n{font-family:var(--f-num);direction:ltr;text-align:end;font-variant-num
         <p id="robox-t" style="margin:0 0 6px"></p>
         <button class="btn primary" id="exportchg">نسخ تعديلاتي لإرسالها</button>
       </div>
-      <div class="listbar">
-        <select id="scen" aria-label="التوزيع">
-          <option value="current">التوزيع: الحالي (من رسمك)</option>
-          <option value="proposal">التوزيع: المقترح الآلي (بعيد عن الأفران)</option>
-        </select>
-        <button class="btn primary" id="add">+ كاميرا</button>
-      </div>
-      <div id="editor"></div>
-      <div id="camlist"></div>
-      <div class="row"><button class="btn ghost" id="reset">استعادة هذا التوزيع</button></div>
-    </div>
-    <div class="tabbody" id="p-set" role="tabpanel" hidden>
-      <h2>معيار التغطية</h2>
-      <div class="field"><label for="s-level">أقل دقة مقبولة</label>
-        <select id="s-level" class="wide">
-          <option value="25">كشف: 25 بكسل/م</option>
-          <option value="62.5" selected>ملاحظة: 63 بكسل/م</option>
-          <option value="125">تمييز: 125 بكسل/م</option>
-          <option value="250">تعريف: 250 بكسل/م</option>
-        </select></div>
-      <div class="field"><label for="s-t">ارتفاع التحليل</label><input type="range" id="s-t" min="0" max="1.8" step="0.1" value="1"><output id="o-t" class="num"></output></div>
-      <p class="note">ارتفاع التحليل هو المستوى الذي نسأل عنده: هل تراه الكاميرا؟ القيمة 1.0 م تمثل وسط جسم العامل وسطح العمل. عند 0 م (الأرضية) تزيد ظلال الماكينات.</p>
-      <h2>الأفران ومصادر الغبار</h2>
-      <div class="field"><label for="s-dust">أقل مسافة للكاميرا</label><input type="range" id="s-dust" min="0" max="15" step="1" value="8"><output id="o-dust" class="num"></output></div>
-      <p class="note">الكاميرا الأقرب من هذه المسافة لفرن أو مصدر غبار تظهر بدائرة حمراء. لتحديد فرن آخر: افتح تبويب «المكائن»، اختر الكابينة، وفعّل «فرن / مصدر غبار».</p>
-      <h2>ارتفاعات المعدات (م)</h2>
-      <div id="heights"></div>
-      <h2>الكاميرات العامة</h2>
-      <div class="field"><label for="s-hc">ارتفاع التركيب</label><input type="range" id="s-hc" min="3" max="9" step="0.5" value="5"><output id="o-hc" class="num"></output></div>
-      <div class="row"><button class="btn" id="applyhc">طبّق على كاميرات التغطية العامة</button></div>
-      <h2>عرض ثلاثي الأبعاد</h2>
-      <div class="field"><label for="s-wall">ارتفاع الجدران</label><input type="range" id="s-wall" min="4" max="12" step="0.5" value="7"><output id="o-wall" class="num"></output></div>
-      <h2>طبقات المخطط</h2>
-      <div class="checks">
-        <label><input type="checkbox" id="l-plan" checked> خطوط الأوتوكاد</label>
-        <label><input type="checkbox" id="l-obj" checked> المعدات</label>
-        <label><input type="checkbox" id="l-grid" checked> المحاور</label>
-        <label><input type="checkbox" id="l-lab" checked> التسميات</label>
-        <label><input type="checkbox" id="l-fov"> مخاريط رؤية كل الكاميرات</label>
-        <label><input type="checkbox" id="l-net"> التمديدات والكبائن</label>
-      </div>
+      <div class="secthead"><h2>قائمة الكاميرات</h2><button class="btn primary" id="add" aria-pressed="false">+ إضافة كاميرا</button></div>
+      <p class="tip" id="camtip">اختر كاميرا من القائمة أو من رقمها في المخطط لتعديلها.</p>
+      <div id="camlist"><div id="cl-a"></div><div id="editor"></div><div id="cl-b"></div></div>
     </div>
     <div class="tabbody" id="p-obj" role="tabpanel" hidden>
-      <div class="row">
-        <button class="btn" id="objedit" aria-pressed="false">تحريك المكائن بالسحب</button>
-        <button class="btn primary" id="addobj">إضافة ماكينة</button>
-        <button class="btn" id="resetobj">استعادة اللاي اوت</button>
-      </div>
-      <div id="objeditor"></div>
-      <h2>المكائن المسمّاة</h2>
-      <div id="objlist"></div>
+      <div class="secthead"><h2>المكائن</h2><button class="btn" id="objedit" aria-pressed="false">تعديل</button></div>
+      <div class="row" id="objtools" hidden><button class="btn primary" id="addobj" aria-pressed="false">+ إضافة ماكينة</button><button class="btn ghost" id="resetobj">استعادة اللاي اوت الأصلي</button></div>
+      <p class="tip" id="objtip">للاستعراض فقط: الاسم والمقاس والمحور. اضغط «تعديل» لتغيير الأماكن والمقاسات.</p>
+      <div id="objlist"><div id="ol-a"></div><div id="objeditor"></div><div id="ol-b"></div></div>
     </div>
     <div class="tabbody" id="p-net" role="tabpanel" hidden>
-      <div class="field"><label for="netk">عدد الكبائن</label><select id="netk" class="wide"><option value="2">كبينتان 2U</option><option value="3">ثلاث كبائن 2U</option></select></div>
-      <div class="row">
-        <button class="btn primary" id="netopt">اقترح أفضل أماكن للكبائن</button>
-        <button class="btn" id="netedit" aria-pressed="false">تحريك الكبائن والسيرفر</button>
-      </div>
+      <section class="card">
+        <h3>تصميم الشبكة</h3>
+        <div class="field"><label for="netk">عدد الكبائن</label><select id="netk" class="wide"><option value="2">كبينتان 2U</option><option value="3">ثلاث كبائن 2U</option></select></div>
+        <div class="row"><button class="btn" id="netedit" aria-pressed="false">تحريك الكبائن والداتا روم</button><button class="btn primary" id="netopt">اقترح أفضل الأماكن</button></div>
+      </section>
       <div id="netbody"></div>
     </div>
-    <div class="tabbody" id="p-blind" role="tabpanel" hidden>
-      <h2>حسب المنطقة</h2>
-      <div class="tw"><table id="zonetable"></table></div>
-      <h2>البقع غير المغطاة (4 م² فأكثر)</h2>
-      <div id="blindlist"></div>
+    <div class="tabbody" id="p-set" role="tabpanel" hidden>
+      <div class="sethead"><h2>الإعدادات</h2>
+        <div class="seg" role="group" aria-label="المعاينة"><button id="sp-2d" aria-pressed="true">معاينة ثنائية</button><button id="sp-3d" aria-pressed="false">معاينة ثلاثية</button></div></div>
+      <div class="setgrid">
+        <section class="card"><h3>معيار التغطية</h3>
+          <div class="field"><label for="s-level">أقل دقة مقبولة</label>
+            <select id="s-level" class="wide">
+              <option value="25">كشف: 25 بكسل/م</option>
+              <option value="62.5" selected>ملاحظة: 63 بكسل/م</option>
+              <option value="125">تمييز: 125 بكسل/م</option>
+              <option value="250">تعريف: 250 بكسل/م</option>
+            </select></div>
+          <div class="field"><label for="s-t">ارتفاع التحليل</label><input type="range" id="s-t" min="0" max="1.8" step="0.1" value="1"><output id="o-t" class="num"></output></div>
+          <p class="tip">المستوى الذي نسأل عنده: هل تراه الكاميرا؟ 1.0 م وسط جسم العامل وسطح العمل.</p>
+        </section>
+        <section class="card"><h3>الأفران والغبار</h3>
+          <div class="field"><label for="s-dust">أقل مسافة للكاميرا</label><input type="range" id="s-dust" min="0" max="15" step="1" value="8"><output id="o-dust" class="num"></output></div>
+          <p class="tip">الكاميرا الأقرب من هذه المسافة لفرن تظهر بدائرة حمراء. لتحديد فرن آخر: المكائن ← تعديل ← اختر الكابينة ← «فرن / مصدر غبار».</p>
+        </section>
+        <section class="card"><h3>الكاميرات</h3>
+          <div class="field"><label for="s-hc">ارتفاع التركيب العام</label><input type="range" id="s-hc" min="3" max="9" step="0.5" value="5"><output id="o-hc" class="num"></output></div>
+          <div class="row"><button class="btn" id="applyhc">طبّق على كاميرات التغطية العامة</button></div>
+          <div class="field"><label for="scen">التوزيع المعروض</label>
+            <select id="scen" class="wide">
+              <option value="current">المعتمد (من رسمك)</option>
+              <option value="proposal">المقترح الآلي للمقارنة</option>
+            </select></div>
+          <div class="row"><button class="btn ghost" id="reset">استعادة هذا التوزيع</button></div>
+        </section>
+        <section class="card"><h3>العرض</h3>
+          <div class="field"><label for="s-wall">ارتفاع الجدران 3D</label><input type="range" id="s-wall" min="4" max="12" step="0.5" value="7"><output id="o-wall" class="num"></output></div>
+          <div class="checks">
+            <label><input type="checkbox" id="l-plan" checked> خطوط الأوتوكاد</label>
+            <label><input type="checkbox" id="l-obj" checked> المعدات</label>
+            <label><input type="checkbox" id="l-grid" checked> المحاور</label>
+            <label><input type="checkbox" id="l-lab" checked> التسميات</label>
+            <label><input type="checkbox" id="l-fov"> رؤية كل الكاميرات</label>
+            <label><input type="checkbox" id="l-net"> التمديدات والكبائن</label>
+          </div>
+        </section>
+        <section class="card"><h3>ارتفاعات المعدات (م)</h3><div id="heights"></div></section>
+      </div>
     </div>
   </aside>
   <section class="stage" id="stage">
@@ -289,11 +307,12 @@ td.n,th.n{font-family:var(--f-num);direction:ltr;text-align:end;font-variant-num
   <div class="box">
     <h2 id="help-h">تعديل أماكن كاميرات المصنع</h2>
     <ol>
-      <li><b>اختر كاميرا:</b> انقر رقم النقطة في المخطط (نقرة ثانية تنتقل لكاميرا النقطة التالية)، أو اخترها من قائمة «الكاميرات».</li>
-      <li><b>انقلها:</b> اسحبها بإصبعك أو بالفأرة. الكاميرات المركّبة في نقطة واحدة تتحرك معاً.</li>
+      <li><b>حرّك المخطط:</b> بالزر الأوسط للفأرة مثل أوتوكاد، أو Shift مع السحب. العجلة للتكبير، ونقرتان بالزر الأوسط لملء الشاشة. على الجوال بإصبع واحد.</li>
+      <li><b>اختر كاميرا:</b> من القائمة أو بالنقر على رقم نقطتها. النقرة التالية على النقطة نفسها تنتقل لكاميرتها التالية.</li>
+      <li><b>انقلها:</b> بعد اختيارها اسحب رقم النقطة. كاميرات النقطة الواحدة تتحرك معاً، ولا تتحرك كاميرا غير مختارة.</li>
       <li><b>غيّر اتجاهها:</b> اسحب الدائرة البيضاء الصغيرة أمام الكاميرا المختارة.</li>
       <li><b>اقرأ الألوان:</b> الأحمر مكان لا تراه أي كاميرا، والأزرق ما تراه الكاميرا المختارة. الدائرة الحمراء المنقّطة حول الفرن ممنوع التركيب داخلها.</li>
-      <li><b>أضف أو احذف:</b> زر «+ كاميرا» ثم انقر مكانها، والحذف من بطاقة الكاميرا.</li>
+      <li><b>أضف أو احذف:</b> الإضافة فقط من زر «+ إضافة كاميرا» ثم النقر مكانها، والحذف من بطاقة الكاميرا.</li>
       <li id="help-save"><b>الحفظ تلقائي</b> ويظهر للجميع. زر «تراجع» يلغي آخر تعديل.</li>
     </ol>
     <div class="field"><label for="myname">اسمك</label><input type="text" id="myname" class="wide" placeholder="يظهر بجانب تعديلاتك" autocomplete="name"></div>
@@ -388,6 +407,7 @@ function renderLegend(){
   var L=$('legend'),h='';
   function it(c,t){return '<span><i style="background:'+c+'"></i>'+t+'</span>';}
   if(S.view==='rep'){L.hidden=true;return;}L.hidden=false;
+  if(S.tab==='net'){L.innerHTML=it(NCOL[0],'مواسير Cat6 بلون الكبينة')+it('#7a5aa6','فايبر')+'<span><i style="background:#7a5aa6;border-radius:2px"></i>DR الداتا روم</span>';return;}
   if(S.overlay==='cov')h=it('rgba(214,64,52,.45)','غير مغطى');
   else if(S.overlay==='dori')h=it('rgba(200,56,47,.6)','غير مغطى')+it('rgba(214,170,50,.75)','كشف 25+')+it('rgba(120,180,70,.75)','ملاحظة 63+')+it('rgba(22,132,91,.8)','تمييز 125+')+it('rgba(11,98,168,.8)','تعريف 250+ بكسل/م');
   else h='<span>تلوين التغطية متوقف</span>';
@@ -416,7 +436,7 @@ function paintPlan(g,tx,ty,s,o){
   g.fillStyle=css('--floor');g.fillRect(tx(0),ty(M.H),M.W*s,M.H*s);
   // not assessed rooms
   M.zones.forEach(function(z){if(!M.skipZones[z[0]])return;g.fillStyle='rgba(125,135,145,.22)';g.fillRect(tx(z[2]),ty(z[5]),(z[4]-z[2])*s,(z[5]-z[3])*s);});
-  if(o.cov&&S.overlay!=='off'){g.imageSmoothingEnabled=true;g.drawImage(covCanvas,tx(0),ty(E.NY*E.CELL),E.NX*E.CELL*s,E.NY*E.CELL*s);}
+  if(o.cov&&S.overlay!=='off'&&S.tab!=='net'){g.imageSmoothingEnabled=true;g.drawImage(covCanvas,tx(0),ty(E.NY*E.CELL),E.NX*E.CELL*s,E.NY*E.CELL*s);}
   if(S.layers.grid){
     g.strokeStyle='rgba(120,132,145,.28)';g.lineWidth=1;g.setLineDash([6,6]);g.beginPath();
     M.GX.forEach(function(x){g.moveTo(tx(x),ty(-2.2));g.lineTo(tx(x),ty(M.H+2.2));});
@@ -478,7 +498,7 @@ function draw(){
       });
     ctx.restore();}
   var acc=css('--accent'),ink=css('--ink'),surf=css('--surface');
-  if(S.tab==='net'||S.layers.net)drawNet();
+  if(S.tab==='net'||S.layers.net)drawNet('lines');
   var pts={},order=[];
   S.cams.forEach(function(c){var k=c.pt?('p'+c.pt+'@'+c.x.toFixed(1)+','+c.y.toFixed(1)):c.id;if(!pts[k]){pts[k]={x:c.x,y:c.y,label:c.pt?String(c.pt):c.id.replace('CAM-',''),cams:[]};order.push(k);}pts[k].cams.push(c);});
   var selc=S.sel&&camById(S.sel);
@@ -495,12 +515,14 @@ function draw(){
   if(selc&&selc.lens!=='fish'){var a2=-selc.yaw*Math.PI/180,cx2=X(selc.x),cy2=Y(selc.y),hx=cx2+Math.cos(a2)*56,hy=cy2+Math.sin(a2)*56;
     ctx.beginPath();ctx.moveTo(cx2+Math.cos(a2)*24,cy2+Math.sin(a2)*24);ctx.lineTo(hx,hy);ctx.strokeStyle=acc;ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.stroke();ctx.setLineDash([]);
     ctx.beginPath();ctx.arc(hx,hy,7,0,Math.PI*2);ctx.fillStyle=surf;ctx.fill();ctx.strokeStyle=acc;ctx.lineWidth=2;ctx.stroke();}
+  if(S.tab==='net'||S.layers.net)drawNet('marks');
   // scale bar
   var bx=X(0),by=Y(-5.6);ctx.strokeStyle=css('--ink');ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx+10*V.s,by);ctx.moveTo(bx,by-4);ctx.lineTo(bx,by+4);ctx.moveTo(bx+10*V.s,by-4);ctx.lineTo(bx+10*V.s,by+4);ctx.stroke();
   ctx.fillStyle=css('--ink');ctx.font='500 11px '+css('--f-num');ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText('10 m',bx+5*V.s,by+5);
 }
 /* pointer handling for the plan */
-var ptrs={},drag=null,pinch=null;
+var ptrs={},drag=null,pinch=null,lastMid=0;
+cv.addEventListener('mousedown',function(e){if(e.button===1)e.preventDefault();});cv.addEventListener('auxclick',function(e){if(e.button===1)e.preventDefault();});
 function evPos(e){var r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
 function hitCam(p){var best=null,bd=14;S.cams.forEach(function(c){var d=Math.hypot(X(c.x)-p.x,Y(c.y)-p.y);if(d<bd-0.01){bd=d;best=c;}});
   if(!best)return null;var grp=groupOf(best);if(grp.length<2)return best;var cur=S.sel&&camById(S.sel),i=grp.indexOf(cur);return i>=0?grp[(i+1)%grp.length]:grp[0];}
@@ -515,22 +537,28 @@ cv.addEventListener('pointerdown',function(e){
   cv.setPointerCapture(e.pointerId);var p=evPos(e);ptrs[e.pointerId]=p;
   var ids=Object.keys(ptrs);
   if(ids.length===2){var a=ptrs[ids[0]],b=ptrs[ids[1]];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),s:V.s,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,ox:V.ox,oy:V.oy};drag=null;return;}
-  if(S.adding){addCam((p.x-V.ox)/V.s,(V.oy-p.y)/V.s);return;}
-  if(S.addingObj){addObj((p.x-V.ox)/V.s,(V.oy-p.y)/V.s);return;}
-  if(S.netEdit){var hn=hitNet(p);if(hn){drag={k:'net',t:hn};return;}}
+  var touch=e.pointerType==='touch',panReq=e.button===1||(e.button===0&&e.shiftKey);
+  if(e.button===1){e.preventDefault();var now=Date.now();if(now-lastMid<350){lastMid=0;V.user=false;fit();draw();drag=null;return;}lastMid=now;}
+  if(panReq){drag={k:'pan',x:p.x,y:p.y,ox:V.ox,oy:V.oy,moved:false,real:true};cv.style.cursor='grabbing';return;}
+  if(S.adding){addCam((p.x-V.ox)/V.s,(V.oy-p.y)/V.s);drag=null;return;}
+  if(S.addingObj){addObj((p.x-V.ox)/V.s,(V.oy-p.y)/V.s);drag=null;return;}
+  if(S.netEdit){var hn=hitNet(p);if(hn!==null){drag={k:'net',t:hn};return;}}
   var sc=S.sel&&camById(S.sel);
   if(sc&&sc.lens!=='fish'){var a2=-sc.yaw*Math.PI/180;if(Math.hypot(X(sc.x)+Math.cos(a2)*56-p.x,Y(sc.y)+Math.sin(a2)*56-p.y)<13){drag={k:'rot',c:sc,sx:p.x,sy:p.y,moved:false};return;}}
-  var c=hitCam(p);
-  if(c){select(c.id);drag={k:'move',c:c,dx:X(c.x)-p.x,dy:Y(c.y)-p.y,sx:p.x,sy:p.y,moved:false};}
-  else{var ob=hitObj(p);
-    if(ob&&S.editObj){selectObj(ob.id);drag={k:'obj',o:ob,sx:p.x,sy:p.y,b:[ob.x1,ob.y1,ob.x2,ob.y2]};}
-    else drag={k:'pan',x:p.x,y:p.y,ox:V.ox,oy:V.oy,moved:false,obj:ob?ob.id:null};}
+  var c=S.tab==='net'&&S.netEdit?null:hitCam(p);
+  if(c){if(sc&&groupOf(sc).indexOf(c)>=0){drag={k:'move',c:sc,cyc:c,dx:X(sc.x)-p.x,dy:Y(sc.y)-p.y,sx:p.x,sy:p.y,moved:false};}
+    else{if(S.tab!=='cams')$('t-cams').click();select(c.id);drag={k:'none'};}return;}
+  var ob=hitObj(p);
+  if(ob&&S.editObj&&S.tab==='obj'&&ob.id===S.selObj){drag={k:'obj',o:ob,sx:p.x,sy:p.y,b:[ob.x1,ob.y1,ob.x2,ob.y2]};return;}
+  drag={k:touch?'pan':'click',x:p.x,y:p.y,ox:V.ox,oy:V.oy,moved:false,obj:ob?ob.id:null};
 });
 cv.addEventListener('pointermove',function(e){
   if(!(e.pointerId in ptrs))return;var p=evPos(e);ptrs[e.pointerId]=p;
   if(pinch){var ids=Object.keys(ptrs);if(ids.length<2)return;var a=ptrs[ids[0]],b=ptrs[ids[1]],d=Math.hypot(a.x-b.x,a.y-b.y),k=d/pinch.d;
     V.s=Math.max(1.2,Math.min(80,pinch.s*k));var r=V.s/pinch.s;V.ox=pinch.cx-(pinch.cx-pinch.ox)*r;V.oy=pinch.cy-(pinch.cy-pinch.oy)*r;draw();return;}
   if(!drag)return;
+  if(drag.k==='click'){if(Math.hypot(p.x-drag.x,p.y-drag.y)>4)drag.moved=true;return;}
+  if(drag.k==='none')return;
   if(drag.k==='pan'){V.ox=drag.ox+p.x-drag.x;V.oy=drag.oy+p.y-drag.y;if(Math.hypot(p.x-drag.x,p.y-drag.y)>4){drag.moved=true;V.user=true;}draw();}
   else if((drag.k==='move'||drag.k==='rot')&&!drag.moved&&Math.hypot(p.x-drag.sx,p.y-drag.sy)<=4){return;}
   else if(drag.k==='move'){drag.moved=true;moveCamTo(drag.c,(p.x+drag.dx-V.ox)/V.s,(V.oy-p.y-drag.dy)/V.s);live();}
@@ -541,9 +569,11 @@ cv.addEventListener('pointermove',function(e){
   else if(drag.k==='rot'){drag.moved=true;var ang=Math.atan2(-(p.y-Y(drag.c.y)),p.x-X(drag.c.x))*180/Math.PI;drag.c.yaw=Math.round((ang+360)%360);live();}
 });
 function endPtr(e){delete ptrs[e.pointerId];if(Object.keys(ptrs).length<2)pinch=null;
-  if(drag&&drag.k==='pan'&&!drag.moved){if(drag.obj){selectObj(drag.obj);}else{if(S.sel)select(null);if(S.selObj)selectObj(null);}}
+  cv.style.cursor=S.adding||S.addingObj?'crosshair':'';
+  if(drag&&!drag.moved&&(drag.k==='click'||(drag.k==='pan'&&!drag.real))){if(drag.obj&&S.tab==='obj'){selectObj(drag.obj);}else{if(S.sel)select(null);if(S.selObj)selectObj(null);}}
   if(drag&&drag.k==='obj'){if(drag.moved){commitObjs([drag.o]);objChanged();}}
   else if(drag&&(drag.k==='move'||drag.k==='rot')&&drag.moved){commitCams(drag.k==='move'?groupOf(drag.c):[drag.c]);renderEditor();recompute();}
+  else if(drag&&drag.k==='move'&&drag.cyc&&drag.cyc!==drag.c){select(drag.cyc.id);}
   if(drag&&drag.k==='net'&&drag.moved){saveNet();renderNet();}
   drag=null;if(SH.needRebuild)rebuildFromOV();}
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
@@ -553,34 +583,37 @@ var liveT=0;function live(){var n=Date.now();if(n-liveT>70){liveT=n;recompute();
 /* ---------- camera list and editor ---------- */
 function select(id){S.sel=id;paintCoverage();renderLegend();renderCamList();renderEditor();draw();if(T3.ready){T3.syncCams();T3.render();}}
 function nextPt(){var n=0;S.cams.forEach(function(c){if(c.pt)n=Math.max(n,c.pt);});return n+1;}
-function addCam(x,y){var pt=nextPt();var c={id:nextId(),pt:pt,x:+x.toFixed(2),y:+y.toFixed(2),h:S.hc,yaw:270,tilt:30,lens:'2.8',range:30,mount:'wall',role:'نقطة '+pt+' · كاميرا مضافة'};
-  S.cams.push(c);commitCams([c]);S.adding=false;$('add').setAttribute('aria-pressed','false');cv.style.cursor='';setHint();recompute();select(c.id);}
+function addCam(x,y){var pt=nextPt();var c={id:nextId(),pt:pt,x:+x.toFixed(2),y:+y.toFixed(2),h:S.hc,yaw:270,tilt:30,lens:'2.8',range:30,mount:'wall',role:'نقطة '+pt+' · كاميرا جديدة · '+DIRS[6]};
+  S.cams.push(c);commitCams([c]);S.adding=false;$('add').setAttribute('aria-pressed','false');$('add').textContent='+ إضافة كاميرا';cv.style.cursor='';setHint();recompute();select(c.id);}
+var DIRS=['شرق','شمال شرق','شمال','شمال غرب','غرب','جنوب غرب','جنوب','جنوب شرق'];
+function dirName(c){return c.lens==='fish'?'سقفية 360°':DIRS[Math.floor((((c.yaw%360)+360)%360+22.5)/45)%8];}
+function syncRole(c){if(!c.pt)return;c.role='نقطة '+c.pt+' · '+roleParts(c).place+' · '+dirName(c);}
 function roleParts(c){var p=String(c.role||'').split(' · ');if(p.length>=3)return {place:p.slice(1,p.length-1).join(' · '),dir:p[p.length-1]};if(p.length===2&&/^نقطة/.test(p[0]))return {place:p[1],dir:c.id};return {place:c.role||c.id,dir:''};}
 function camMeta(c){return '<span class="m'+(c.lens==='6'?' id6':'')+'">'+E.LENS[c.lens].n+'</span><span class="m">'+fmt(camArea(c))+' m²</span>';}
 function camNotes(c){return (camWarn(c)?'<span class="w">قريبة من الفرن '+fmt(dustDist(c.x,c.y),1)+' م</span>':'')+(c.u&&S.scen==='current'?'<span class="w chg">عدّلها '+esc(c.by||'—')+'</span>':'');}
 function renderCamList(){
   var G={},order=[];S.cams.forEach(function(c){var k=c.pt?('p'+c.pt+'@'+c.x.toFixed(1)+','+c.y.toFixed(1)):c.id;if(!G[k]){G[k]=[];order.push(k);}G[k].push(c);});
-  var h='';order.forEach(function(k){var g=G[k],c0=g[0],rp=roleParts(c0),bad=g.some(camWarn),chg=S.scen==='current'&&g.some(function(c){return c.u;});
-    if(!c0.pt){var c=c0;h+='<button class="camrow flat'+(bad?' bad':'')+(chg?' chg':'')+'" data-id="'+c.id+'" title="'+c.id+'"'+(c.id===S.sel?' aria-current="true"':'')+'><span class="badge">'+esc(c.id.replace('CAM-',''))+'</span><span class="dir">'+esc(rp.place)+camNotes(c)+'</span>'+camMeta(c)+'</button>';return;}
-    h+='<div class="pthead'+(bad?' bad':'')+(chg?' chg':'')+'"><span class="badge">'+c0.pt+'</span><span class="t">'+esc(rp.place)+'</span><small>'+g.length+' كاميرا</small></div>';
-    g.forEach(function(c){var r=roleParts(c);h+='<button class="camrow" data-id="'+c.id+'" title="'+c.id+'"'+(c.id===S.sel?' aria-current="true"':'')+'><span class="dir">'+esc(r.dir||c.id)+camNotes(c)+'</span>'+camMeta(c)+'</button>';});});
-  $('camlist').innerHTML=h;
+  var A='',B='',hit=false;function put(x){if(hit)B+=x;else A+=x;}
+  order.forEach(function(k){var g=G[k],c0=g[0],rp=roleParts(c0),bad=g.some(camWarn),chg=S.scen==='current'&&g.some(function(c){return c.u;});
+    if(!c0.pt){var c=c0;put('<button class="camrow flat'+(bad?' bad':'')+(chg?' chg':'')+'" data-id="'+c.id+'" title="'+c.id+'"'+(c.id===S.sel?' aria-current="true"':'')+'><span class="badge">'+esc(c.id.replace('CAM-',''))+'</span><span class="dir">'+esc(rp.place)+camNotes(c)+'</span>'+camMeta(c)+'</button>');if(c.id===S.sel)hit=true;return;}
+    put('<div class="pthead'+(bad?' bad':'')+(chg?' chg':'')+'"><span class="badge">'+c0.pt+'</span><span class="t">'+esc(rp.place)+'</span><small>'+g.length+' كاميرا</small></div>');
+    g.forEach(function(c){put('<button class="camrow" data-id="'+c.id+'" title="'+c.id+'"'+(c.id===S.sel?' aria-current="true"':'')+'><span class="dir">'+esc(dirName(c))+camNotes(c)+'</span>'+camMeta(c)+'</button>');if(c.id===S.sel)hit=true;});});
+  $('cl-a').innerHTML=A;$('cl-b').innerHTML=B;$('camtip').hidden=!!S.sel||S.adding;
 }
 function esc(s){return String(s).replace(/[&<>"]/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m];});}
-$('camlist').addEventListener('click',function(e){var b=e.target.closest('.camrow');if(!b)return;select(b.dataset.id);var c=camById(b.dataset.id);if(S.view==='2d'&&c&&(X(c.x)<40||X(c.x)>V.w-40||Y(c.y)<60||Y(c.y)>V.h-40)){V.ox+=V.w/2-X(c.x);V.oy+=V.h/2-Y(c.y);draw();}});
+$('camlist').addEventListener('click',function(e){if(e.target.closest('#editor'))return;var b=e.target.closest('.camrow');if(!b)return;if(b.dataset.id===S.sel){select(null);return;}select(b.dataset.id);var c=camById(b.dataset.id);if(S.view==='2d'&&c&&(X(c.x)<40||X(c.x)>V.w-40||Y(c.y)<60||Y(c.y)>V.h-40)){V.ox+=V.w/2-X(c.x);V.oy+=V.h/2-Y(c.y);draw();}});
 function fld(id,lab,min,max,step,val){return '<div class="field"><label for="'+id+'">'+lab+'</label><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"><output id="'+id+'-o" class="num">'+val+'</output></div>';}
 function renderEditor(){
   var c=S.sel&&camById(S.sel),ed=$('editor');
   if(!c){ed.innerHTML='';return;}
   var opts='';for(var k in E.LENS)opts+='<option value="'+k+'"'+(k===c.lens?' selected':'')+'>'+E.LENS[k].n+(k==='fish'?' (سقفية)':' · '+E.LENS[k].hf+'°')+'</option>';
-  ed.innerHTML='<h2 class="num">'+c.id+'</h2>'+
-   '<div class="field"><label for="e-role">الغرض</label><input type="text" id="e-role" class="wide" value="'+esc(c.role||'')+'"></div>'+
+  ed.innerHTML='<div class="edhead"><b class="num">'+c.id+'</b><span>'+(c.pt?'نقطة '+c.pt+' · ':'')+'المحور <span class="num">'+E.gridRef(c.x,c.y)+'</span></span></div>'+
+   '<div class="field"><label for="e-place">المكان</label><input type="text" id="e-place" class="wide" value="'+esc(c.pt?roleParts(c).place:(c.role||''))+'"></div>'+
    '<div class="field"><label for="e-lens">العدسة</label><select id="e-lens" class="wide">'+opts+'</select></div>'+
-   fld('e-h','ارتفاع التركيب (م)',2,9,0.1,c.h)+fld('e-yaw','الاتجاه (°)',0,359,1,c.yaw)+fld('e-tilt','الميل للأسفل (°)',0,90,1,c.tilt)+fld('e-range','أقصى مدى (م)',5,60,1,c.range)+
-   '<div class="field"><label for="e-x">الموقع X / Y (م)</label><input type="number" id="e-x" step="0.1" value="'+c.x+'"><input type="number" id="e-y" step="0.1" value="'+c.y+'"></div>'+
-   '<p class="num" id="e-info" style="font-size:12px;color:var(--muted);margin:6px 0"></p>'+changeLine(c,'cams')+
-   '<div class="row"><button class="btn primary" id="e-pov">شاهد من عدسة الكاميرا</button><button class="btn" id="e-dup">كاميرا ثانية في نفس النقطة</button>'+
-   (S.scen==='current'&&effOv('cams')[c.id]&&defById(c.id)?'<button class="btn" id="e-orig">إرجاع للأصل</button>':'')+'<button class="btn danger" id="e-del">حذف</button></div>';
+   fld('e-yaw','الاتجاه (°)',0,359,1,c.yaw)+fld('e-h','ارتفاع التركيب (م)',2,9,0.1,c.h)+fld('e-tilt','الميل للأسفل (°)',0,90,1,c.tilt)+fld('e-range','أقصى مدى (م)',5,60,1,c.range)+
+   '<div class="field xy"><label for="e-x">الموقع X / Y (م)</label><input type="number" id="e-x" step="0.1" value="'+c.x+'"><input type="number" id="e-y" step="0.1" value="'+c.y+'"></div>'+
+   '<p class="num" id="e-info" style="font-size:12.5px;color:var(--muted);margin:6px 0"></p>'+changeLine(c,'cams')+
+   '<div class="row"><button class="btn primary" id="e-pov">معاينة من مكان الكاميرا</button><button class="btn danger" id="e-del">حذف الكاميرا</button></div>';
   renderEditorValues();
 }
 function renderEditorValues(){
@@ -591,7 +624,7 @@ function renderEditorValues(){
 }
 $('editor').addEventListener('input',function(e){
   var c=S.sel&&camById(S.sel);if(!c)return;var id=e.target.id;
-  if(id==='e-role'){c.role=e.target.value;commitCams([c]);return;}
+  if(id==='e-place'){var pl=e.target.value.replace(/·/g,'-').trim();if(c.pt)c.role='نقطة '+c.pt+' · '+(pl||'—')+' · '+dirName(c);else c.role=pl;commitCams([c]);return;}
   if(id==='e-lens'){c.lens=e.target.value;if(c.lens==='fish')c.tilt=90;}
   else if(id==='e-x')moveCamTo(c,+e.target.value||0,c.y);
   else if(id==='e-y')moveCamTo(c,c.x,+e.target.value||0);
@@ -599,15 +632,13 @@ $('editor').addEventListener('input',function(e){
   commitCams(id==='e-x'||id==='e-y'?groupOf(c):[c]);
   recompute();renderEditorValues();if(T3.ready){T3.syncCams();T3.render();}
 });
-$('editor').addEventListener('change',function(e){if(e.target.id==='e-role')renderCamList();});
+$('editor').addEventListener('change',function(e){if(e.target.id==='e-place'||e.target.id==='e-yaw')renderCamList();});
 $('editor').addEventListener('click',function(e){
   var c=S.sel&&camById(S.sel);if(!c)return;
-  if(e.target.id==='e-orig'){resetOv('cams',c.id);return;}
   if(e.target.id==='e-del'){commitCamDelete(c);S.cams=S.cams.filter(function(q){return q!==c;});delete masks[c.id];S.sel=null;renderEditor();recompute();if(T3.ready){T3.syncCams();T3.render();}}
-  else if(e.target.id==='e-dup'){var n=JSON.parse(JSON.stringify(c));n.id=nextId();n.yaw=(c.yaw+90)%360;n.role=(c.role||'').replace(/ · [^·]*$/,'')+' · نسخة';delete n.by;delete n.u;S.cams.push(n);commitCams([n]);recompute();select(n.id);}
   else if(e.target.id==='e-pov'){setView('3d');T3.pov(c.id);}
 });
-$('add').addEventListener('click',function(){S.adding=!S.adding;this.setAttribute('aria-pressed',S.adding);if(S.adding){setView('2d');cv.style.cursor='crosshair';}else cv.style.cursor='';setHint();});
+$('add').addEventListener('click',function(){S.adding=!S.adding;this.setAttribute('aria-pressed',S.adding);this.textContent=S.adding?'إلغاء الإضافة':'+ إضافة كاميرا';if(S.adding){if(S.sel)select(null);setView('2d');cv.style.cursor='crosshair';}else cv.style.cursor='';renderCamList();setHint();});
 $('scen').addEventListener('change',function(){if(S.scen==='proposal')STORE.proposal=S.cams;S.scen=this.value;S.sel=null;masks={};save();
   if(S.scen==='current')rebuildFromOV();else{S.cams=STORE.proposal||clone(DEFAULTS.proposal);renderEditor();recompute();if(T3.ready){T3.syncCams();T3.render();}}updateUndo();});
 var resetArm=0;
@@ -617,19 +648,20 @@ $('reset').addEventListener('click',function(){
   if(S.scen==='current'){Object.keys(effOv('cams')).forEach(function(id){resetOv('cams',id,true);});UNDO=UNDO.filter(function(u){return u.kind!=='cams';});rebuildFromOV();}
   else{S.cams=clone(DEFAULTS.proposal);STORE.proposal=S.cams;save();renderEditor();recompute();if(T3.ready){T3.syncCams();T3.render();}}});
 function setHint(){var h=$('hint');if(S.view==='rep'){h.hidden=true;return;}h.hidden=false;
-  h.textContent=S.adding?'انقر على المخطط لوضع الكاميرا الجديدة':S.addingObj?'انقر على المخطط لوضع الماكينة الجديدة (3×2 م)، ثم عدّل مقاسها':(S.view==='2d'?(S.editObj?'وضع تحريك المكائن: اسحب أي ماكينة لنقلها':'اسحب للتحريك · العجلة للتكبير · اسحب رقم النقطة لنقلها'):'اسحب للدوران · Shift+سحب أو الزر الأيمن للإزاحة · العجلة للتكبير · انقر كاميرا لاختيارها');}
+  h.textContent=S.adding?'انقر على المخطط في مكان الكاميرا الجديدة':S.addingObj?'انقر على المخطط لوضع الماكينة الجديدة (3×2 م)، ثم عدّل مقاسها':S.netEdit?'اسحب مربعات الكبائن R أو مربع الداتا روم DR لتغيير أماكنها':(S.view==='2d'?(S.editObj&&S.tab==='obj'?'اختر ماكينة ثم اسحبها · الزر الأوسط أو Shift للتحريك':'الزر الأوسط أو Shift للتحريك · العجلة للتكبير'):(T3.povId?'اسحب للنظر داخل مجال رؤية الكاميرا · العجلة للتقريب':'اسحب للدوران · Shift+سحب أو الزر الأيمن للإزاحة · العجلة للتكبير · انقر كاميرا لاختيارها'));
+}
 
 /* ---------- machines ---------- */
-function selectObj(id){S.selObj=id;if(id){$('t-obj').click();}renderObjEditor();renderObjList();draw();}
+function selectObj(id){S.selObj=id;if(id&&S.tab!=='obj'){$('t-obj').click();}renderObjEditor();renderObjList();draw();}
 function objChanged(){updatePlanHide();recompute(true);renderObjEditor();renderObjList();if(T3.ready){T3.rebuild();T3.syncCams();T3.paintFloor();T3.render();}}
 function addObj(x,y){var n=0;S.objects.forEach(function(o){var m=/^N(\d+)$/.exec(o.id);if(m)n=Math.max(n,+m[1]);});
   var o={id:'N'+(n+1),cat:'machine',x1:+(x-1.5).toFixed(2),y1:+(y-1).toFixed(2),x2:+(x+1.5).toFixed(2),y2:+(y+1).toFixed(2),name:'ماكينة جديدة'};
-  S.objects.push(o);commitObjs([o]);S.addingObj=false;$('addobj').setAttribute('aria-pressed','false');cv.style.cursor='';setHint();S.selObj=o.id;objChanged();$('t-obj').click();}
+  S.objects.push(o);commitObjs([o]);S.addingObj=false;$('addobj').setAttribute('aria-pressed','false');$('addobj').textContent='+ إضافة ماكينة';cv.style.cursor='';setHint();S.selObj=o.id;objChanged();$('t-obj').click();}
 function renderObjEditor(){
   var o=S.selObj&&objById(S.selObj),ed=$('objeditor');
-  if(!o){ed.innerHTML='<p class="note">انقر ماكينة في المخطط لاختيارها. لتحريكها فعّل «تحريك المكائن بالسحب» ثم اسحبها. المكائن الجديدة من رسمك مرسومة بإطار أعرض.</p>';return;}
+  if(!o||!S.editObj){ed.innerHTML='';return;}
   var w=Math.abs(o.x2-o.x1),d=Math.abs(o.y2-o.y1),opts='';for(var k in M.cats)opts+='<option value="'+k+'"'+(k===o.cat?' selected':'')+'>'+M.cats[k].n+'</option>';
-  ed.innerHTML='<h2 class="num">'+o.id+'</h2>'+
+  ed.innerHTML='<div class="edhead"><b class="num">'+o.id+'</b><span>المحور <span class="num">'+E.gridRef((o.x1+o.x2)/2,(o.y1+o.y2)/2)+'</span></span></div>'+
    '<div class="field"><label for="m-name">الاسم</label><input type="text" id="m-name" class="wide" dir="auto" value="'+esc(o.name||'')+'"></div>'+
    '<div class="field"><label for="m-cat">النوع</label><select id="m-cat" class="wide">'+opts+'</select></div>'+
    '<div class="field"><label for="m-w">الطول شرق-غرب (م)</label><input type="number" id="m-w" step="0.1" min="0.3" value="'+fmt(w,2)+'"><span></span></div>'+
@@ -638,12 +670,14 @@ function renderObjEditor(){
    '<p class="num" style="font-size:12px;color:var(--muted);margin:6px 0">المركز x '+fmt((o.x1+o.x2)/2,1)+' · y '+fmt((o.y1+o.y2)/2,1)+' · المحور '+E.gridRef((o.x1+o.x2)/2,(o.y1+o.y2)/2)+'</p>'+
    '<label style="display:flex;gap:6px;align-items:center;font-size:12.5px;margin:6px 0"><input type="checkbox" id="m-dust"'+(o.dust?' checked':'')+'> فرن / مصدر غبار (تُبعد عنه الكاميرات '+S.dustClear+' م)</label>'+
    changeLine(o,'objs')+
-   '<div class="row"><button class="btn" id="m-rot">تدوير 90°</button>'+(effOv('objs')[o.id]&&M.objects.some(function(q){return q[0]===o.id;})?'<button class="btn" id="m-orig">إرجاع للأصل</button>':'')+'<button class="btn danger" id="m-del">حذف</button></div>';
+   '<div class="row"><button class="btn" id="m-rot">تدوير 90°</button><button class="btn danger" id="m-del">حذف الماكينة</button></div>';
 }
-function renderObjList(){var h='';S.objects.filter(function(o){return o.name;}).sort(function(a,b){return (parseInt(a.name)||99)-(parseInt(b.name)||99);}).forEach(function(o){
-  h+='<button class="camrow" data-oid="'+o.id+'"'+(o.id===S.selObj?' aria-current="true"':'')+'><span class="id">'+o.id+'</span><span class="role" dir="auto">'+esc(o.name)+'</span><span class="chip">'+fmt(Math.abs(o.x2-o.x1),1)+'×'+fmt(Math.abs(o.y2-o.y1),1)+' m</span></button>';});
-  $('objlist').innerHTML=h+'<p style="font-size:12px;color:var(--muted)">بقية المكائن والطاولات بدون أسماء: '+S.objects.filter(function(o){return !o.name;}).length+'. انقر أيّاً منها في المخطط لتسميتها.</p>';}
-$('objlist').addEventListener('click',function(e){var b=e.target.closest('[data-oid]');if(!b)return;var o=objById(b.dataset.oid);selectObj(o.id);
+function renderObjList(){var A='',B='',hit=false;
+  S.objects.filter(function(o){return o.name;}).sort(function(a,b){return (parseInt(a.name)||99)-(parseInt(b.name)||99);}).forEach(function(o){
+    var cx=(o.x1+o.x2)/2,cy=(o.y1+o.y2)/2,r='<button class="objrow" data-oid="'+o.id+'"'+(o.id===S.selObj?' aria-current="true"':'')+'><span class="nm" dir="auto">'+esc(o.name)+(o.dust?' <small style="color:var(--bad)">فرن</small>':'')+'</span><span class="m">'+fmt(Math.abs(o.x2-o.x1),1)+'×'+fmt(Math.abs(o.y2-o.y1),1)+' m</span><span class="m">'+E.gridRef(cx,cy)+'</span></button>';
+    if(hit)B+=r;else A+=r;if(o.id===S.selObj)hit=true;});
+  $('ol-a').innerHTML=A;$('ol-b').innerHTML=B+'<p class="tip">بقية المكائن والطاولات بدون أسماء: '+S.objects.filter(function(o){return !o.name;}).length+'.'+(S.editObj?' انقر أيّاً منها في المخطط لتسميتها.':'')+'</p>';}
+$('objlist').addEventListener('click',function(e){if(e.target.closest('#objeditor'))return;var b=e.target.closest('[data-oid]');if(!b)return;var o=objById(b.dataset.oid);if(o.id===S.selObj){selectObj(null);return;}selectObj(o.id);
   if(S.view==='2d'){var cx=(o.x1+o.x2)/2,cy=(o.y1+o.y2)/2;if(X(cx)<40||X(cx)>V.w-40||Y(cy)<60||Y(cy)>V.h-40){V.ox+=V.w/2-X(cx);V.oy+=V.h/2-Y(cy);draw();}}});
 $('objeditor').addEventListener('change',function(e){var o=S.selObj&&objById(S.selObj);if(!o)return;var id=e.target.id,v=e.target.value,cx=(o.x1+o.x2)/2,cy=(o.y1+o.y2)/2;
   if(id==='m-name'){o.name=v.trim();commitObjs([o]);renderObjList();draw();return;}
@@ -657,12 +691,13 @@ $('objeditor').addEventListener('click',function(e){var o=S.selObj&&objById(S.se
   if(e.target.id==='m-rot'){var cx=(o.x1+o.x2)/2,cy=(o.y1+o.y2)/2,w=Math.abs(o.x2-o.x1),d=Math.abs(o.y2-o.y1);o.x1=+(cx-d/2).toFixed(2);o.x2=+(cx+d/2).toFixed(2);o.y1=+(cy-w/2).toFixed(2);o.y2=+(cy+w/2).toFixed(2);commitObjs([o]);objChanged();}
   else if(e.target.id==='m-orig'){resetOv('objs',o.id);}
   else if(e.target.id==='m-del'){commitObjDelete(o);S.objects=S.objects.filter(function(q){return q!==o;});S.selObj=null;objChanged();}});
-$('objedit').addEventListener('click',function(){S.editObj=!S.editObj;this.setAttribute('aria-pressed',S.editObj);setView('2d');setHint();});
-$('addobj').addEventListener('click',function(){S.addingObj=!S.addingObj;this.setAttribute('aria-pressed',S.addingObj);if(S.addingObj){setView('2d');cv.style.cursor='crosshair';}else cv.style.cursor='';setHint();});
+$('objedit').addEventListener('click',function(){S.editObj=!S.editObj;this.setAttribute('aria-pressed',S.editObj);this.textContent=S.editObj?'إنهاء التعديل':'تعديل';$('objtools').hidden=!S.editObj;$('objtip').textContent=S.editObj?'اختر ماكينة من القائمة أو المخطط، ثم اسحبها أو عدّل مقاسها.':'للاستعراض فقط: الاسم والمقاس والمحور. اضغط «تعديل» لتغيير الأماكن والمقاسات.';
+  if(!S.editObj&&S.addingObj){S.addingObj=false;$('addobj').setAttribute('aria-pressed','false');$('addobj').textContent='+ إضافة ماكينة';cv.style.cursor='';}setView('2d');renderObjEditor();renderObjList();setHint();});
+$('addobj').addEventListener('click',function(){S.addingObj=!S.addingObj;this.setAttribute('aria-pressed',S.addingObj);this.textContent=S.addingObj?'إلغاء الإضافة':'+ إضافة ماكينة';if(S.addingObj){setView('2d');cv.style.cursor='crosshair';}else cv.style.cursor='';setHint();});
 var resetObjArm=0;
 $('resetobj').addEventListener('click',function(){
   if(Date.now()-resetObjArm>4000){resetObjArm=Date.now();this.textContent='اضغط مرة ثانية للتأكيد';return;}
-  resetObjArm=0;this.textContent='استعادة اللاي اوت';S.selObj=null;Object.keys(effOv('objs')).forEach(function(id){resetOv('objs',id,true);});UNDO=UNDO.filter(function(u){return u.kind!=='objs';});rebuildFromOV();});
+  resetObjArm=0;this.textContent='استعادة اللاي اوت الأصلي';S.selObj=null;Object.keys(effOv('objs')).forEach(function(id){resetOv('objs',id,true);});UNDO=UNDO.filter(function(u){return u.kind!=='objs';});rebuildFromOV();});
 
 /* ---------- settings ---------- */
 function renderHeights(){var h='';for(var k in M.cats)h+=fld('h-'+k,M.cats[k].n,0.3,5,0.1,S.heights[k]);$('heights').innerHTML=h;}
@@ -676,10 +711,15 @@ $('s-wall').addEventListener('input',function(){S.wallH=+this.value;$('o-wall').
 ['plan','obj','grid','lab','fov','net'].forEach(function(k){$('l-'+k).addEventListener('change',function(){S.layers[k]=this.checked;draw();if(T3.ready){T3.paintFloor();T3.syncCams();T3.render();}});});
 [['o-cov','cov'],['o-dori','dori'],['o-off','off']].forEach(function(p){$(p[0]).addEventListener('click',function(){S.overlay=p[1];['o-cov','o-dori','o-off'].forEach(function(i){$(i).setAttribute('aria-pressed',i===p[0]);});paintCoverage();renderLegend();draw();if(T3.ready)T3.render();});});
 $('fit').addEventListener('click',function(){if(S.view==='2d'){V.user=false;fit();draw();}else if(T3.ready){T3.home();}});
-[['t-cams','p-cams'],['t-obj','p-obj'],['t-net','p-net'],['t-set','p-set'],['t-blind','p-blind']].forEach(function(p){$(p[0]).addEventListener('click',function(){['t-cams','t-obj','t-net','t-set','t-blind'].forEach(function(t){$(t).setAttribute('aria-selected',t===p[0]);});['p-cams','p-obj','p-net','p-set','p-blind'].forEach(function(b){$(b).hidden=b!==p[1];});S.tab=p[0].slice(2);if(S.tab==='net')renderNet();draw();});});
+var TABS=[['t-cams','p-cams'],['t-obj','p-obj'],['t-net','p-net'],['t-set','p-set']];
+TABS.forEach(function(p){$(p[0]).addEventListener('click',function(){TABS.forEach(function(t){$(t[0]).setAttribute('aria-selected',t[0]===p[0]);$(t[1]).hidden=t[1]!==p[1];});var was=S.tab;S.tab=p[0].slice(2);
+  if(S.tab!=='cams'&&S.adding){S.adding=false;$('add').setAttribute('aria-pressed','false');$('add').textContent='+ إضافة كاميرا';cv.style.cursor='';}
+  if(S.tab!=='net'&&S.netEdit){S.netEdit=false;$('netedit').setAttribute('aria-pressed','false');}
+  if(S.tab!=='cams'&&S.sel)select(null);if(S.tab!=='obj'&&S.selObj){S.selObj=null;renderObjEditor();renderObjList();}
+  document.querySelector('main').classList.toggle('split',S.tab==='set');if(S.tab==='net')renderNet();paintCoverage();renderLegend();setHint();draw();if((was==='set')!==(S.tab==='set'))setTimeout(resize,30);});});
 
 /* ---------- blind spots ---------- */
-function renderBlind(){
+function renderBlind(){if(!$('blindlist'))return;
   var Z=M.zones,h='<tr><th>المنطقة</th><th class="n">م²</th><th class="n">مغطى</th><th></th></tr>';
   Z.forEach(function(z,i){var s=res.zones[i];if(M.skipZones[z[0]]){h+='<tr><td>'+z[1]+'</td><td class="n">–</td><td colspan="2" style="color:var(--muted)">غير مقيَّم</td></tr>';return;}
     if(!s.total)return;var p=s.cov/s.total*100;h+='<tr><td>'+z[1]+'</td><td class="n">'+fmt(s.total)+'</td><td class="n">'+fmt(p,1)+'%</td><td><div class="bar"><i style="width:'+p+'%"></i></div></td></tr>';});
@@ -687,12 +727,12 @@ function renderBlind(){
   var b='';blind.slice(0,40).forEach(function(p,i){b+='<button class="blind" data-i="'+i+'"><span>'+(p.zone>=0?Z[p.zone][1]:'')+'</span><span class="num">'+fmt(p.area,1)+' m²</span><small>قرب المحور <span class="num">'+E.gridRef(p.x,p.y)+'</span> · <span class="num">x '+fmt(p.x,1)+' · y '+fmt(p.y,1)+'</span></small></button>';});
   $('blindlist').innerHTML=b||'<p class="note" style="border-color:var(--ok)">لا توجد بقعة غير مغطاة بمساحة 4 م² أو أكثر عند المعيار الحالي.</p>';
 }
-$('blindlist').addEventListener('click',function(e){var b=e.target.closest('.blind');if(!b)return;var p=blind[+b.dataset.i];setView('2d');V.s=Math.max(V.s,Math.min(22,Math.min(V.w/(p.x1-p.x0+16),V.h/(p.y1-p.y0+16))));V.ox=V.w/2-p.x*V.s;V.oy=V.h/2+p.y*V.s;draw();
+if($('blindlist'))$('blindlist').addEventListener('click',function(e){var b=e.target.closest('.blind');if(!b)return;var p=blind[+b.dataset.i];setView('2d');V.s=Math.max(V.s,Math.min(22,Math.min(V.w/(p.x1-p.x0+16),V.h/(p.y1-p.y0+16))));V.ox=V.w/2-p.x*V.s;V.oy=V.h/2+p.y*V.s;draw();
   ctx.strokeStyle=css('--bad');ctx.lineWidth=3;ctx.setLineDash([6,4]);ctx.strokeRect(X(p.x0)-4,Y(p.y1)-4,(p.x1-p.x0)*V.s+8,(p.y1-p.y0)*V.s+8);ctx.setLineDash([]);});
 
 /* ---------- report ---------- */
 function renderReport(){
-  var Z=M.zones,h='<div class="doc"><h1 style="font-size:19px;margin:0 0 4px">تقرير توزيع الكاميرات: مصنع الأبواب</h1><p style="color:var(--muted);margin:0">يتحدّث تلقائياً مع كل تعديل في المخطط.</p>';
+  var Z=M.zones,h='<div class="doc"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:2px solid var(--brand);padding-bottom:10px;margin-bottom:12px"><h1 style="font-size:22px;margin:0">مصنع الأبواب وتشكيل المعادن<br><span style="font-size:15px;font-weight:400;color:var(--muted)">تقرير توزيع كاميرات المراقبة</span></h1><img src="aitco-logo.svg" alt="AITCO" style="height:56px;background:#fff;border-radius:6px;padding:2px 6px"></div><p style="color:var(--muted);margin:0">يتحدّث تلقائياً مع كل تعديل في المخطط.</p>';
   h+='<h2>الخلاصة</h2><p>'+S.cams.length+' كاميرا تغطي <b class="num">'+fmt(res.cov/res.total*100,1)+'%</b> من المساحة المقيَّمة (<span class="num">'+fmt(res.total)+' m²</span>) عند معيار <span class="num">'+S.minPpm+'</span> بكسل/م وارتفاع تحليل <span class="num">'+fmt(S.t,1)+' m</span>. المساحة غير المغطاة <b class="num">'+fmt(res.total-res.cov)+' m²</b>، والمغطاة بكاميرتين أو أكثر <span class="num">'+fmt(res.cov2/res.total*100,1)+'%</span>.</p>';
   var other=S.scen==='current'?'proposal':'current',oc=other==='current'?mergeList(DEFAULTS.current,effOv('cams')):(STORE.proposal||DEFAULTS.proposal),om=E.combine(oc.map(function(c){return E.camMask(c,occ);}),occ,S.minPpm);
   var nm={current:'الحالي من رسمك',proposal:'المقترح الآلي'};
@@ -798,10 +838,16 @@ var T3={ready:false,povId:null};
     var r=$('stage').getBoundingClientRect(),w=r.width,h=r.height;renderer.setScissorTest(false);renderer.setViewport(0,0,w,h);
     var pc=T3.povId&&camById(T3.povId);
     if(pc){var L=E.LENS[pc.lens],d=dirOf(pc),vw=w,vh=w*9/16;if(vh>h){vh=h;vw=h*16/9;}
+      var k=1,tw=T3.tw;if(tw){k=Math.min(1,(performance.now()-tw.t0)/700);k=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;}
+      var cp=W3(pc.x,pc.y,pc.h),ct=pc.lens==='fish'?W3(pc.x,pc.y,0):W3(pc.x+d.f[0]*10,pc.y+d.f[1]*10,pc.h+d.f[2]*10);
+      if(k<1){camera.position.lerpVectors(tw.p0,cp,k);camera.fov=45+((pc.lens==='fish'?140:L.vf)-45)*k;camera.aspect=w/h;camera.up.set(0,1,0);camera.near=0.2;camera.lookAt(new THREE.Vector3().lerpVectors(tw.q0,ct,k));camera.updateProjectionMatrix();return;}
       renderer.setClearColor(0x000000,1);renderer.clear();renderer.setViewport((w-vw)/2,(h-vh)/2,vw,vh);renderer.setScissor((w-vw)/2,(h-vh)/2,vw,vh);renderer.setScissorTest(true);
-      camera.position.copy(W3(pc.x,pc.y,pc.h));
-      if(pc.lens==='fish'){camera.fov=140;camera.aspect=16/9;camera.up.set(0,0,-1);camera.lookAt(W3(pc.x,pc.y,0));}
-      else{camera.fov=L.vf;camera.aspect=Math.tan(L.hf/2*Math.PI/180)/Math.tan(L.vf/2*Math.PI/180);camera.up.set(0,1,0);camera.lookAt(W3(pc.x+d.f[0],pc.y+d.f[1],pc.h+d.f[2]));}
+      camera.position.copy(cp);T3.vw=vw;T3.vh=vh;
+      if(pc.lens==='fish'){camera.fov=140*T3.pz;camera.aspect=16/9;camera.up.set(0,0,-1);camera.lookAt(ct);}
+      else{var tx=Math.tan(L.hf/2*Math.PI/180),tyv=Math.tan(L.vf/2*Math.PI/180),z=T3.pz;
+        camera.fov=2*Math.atan(tyv*z)*180/Math.PI;camera.aspect=tx/tyv;camera.up.set(0,1,0);
+        var ox=T3.pox,oy=T3.poy,f=[d.f[0]+d.r[0]*ox+d.u[0]*oy,d.f[1]+d.r[1]*ox+d.u[1]*oy,d.f[2]+d.r[2]*ox+d.u[2]*oy];
+        camera.lookAt(W3(pc.x+f[0],pc.y+f[1],pc.h+f[2]));}
       camera.near=0.2;
     }else{camera.fov=45;camera.aspect=w/h;camera.up.set(0,1,0);camera.near=0.5;
       camera.position.set(orb.tx+orb.r*Math.sin(orb.ph)*Math.sin(orb.th),orb.ty+orb.r*Math.cos(orb.ph),orb.tz+orb.r*Math.sin(orb.ph)*Math.cos(orb.th));camera.lookAt(orb.tx,orb.ty,orb.tz);}
@@ -810,15 +856,23 @@ var T3={ready:false,povId:null};
   var pend=false;
   T3.render=function(){if(!T3.ready||pend||S.view!=='3d')return;pend=true;requestAnimationFrame(function(){pend=false;place();renderer.setClearColor(new THREE.Color(css('--stage')),1);if(!T3.povId)renderer.clear();renderer.render(scene,camera);});};
   T3.home=function(){var r=$('stage').getBoundingClientRect();orb={tx:M.W/2,ty:0,tz:-M.H/2,r:Math.max(150,150*1.45/(r.width/r.height)),th:-0.3,ph:0.86};T3.render();};
-  T3.pov=function(id){T3.povId=id;$('pov').hidden=!id;if(id){var c=camById(id);$('povlabel').textContent=id+' · '+E.LENS[c.lens].n;}T3.syncCams();T3.render();};
+  T3.pz=1;T3.pox=0;T3.poy=0;T3.tw=null;
+  T3.povClamp=function(){var c=T3.povId&&camById(T3.povId);if(!c||c.lens==='fish'){T3.pox=T3.poy=0;return;}var L=E.LENS[c.lens],tx=Math.tan(L.hf/2*Math.PI/180),tyv=Math.tan(L.vf/2*Math.PI/180),z=T3.pz;
+    T3.pox=Math.max(-tx*(1-z),Math.min(tx*(1-z),T3.pox));T3.poy=Math.max(-tyv*(1-z),Math.min(tyv*(1-z),T3.poy));};
+  T3.pov=function(id){var from=!T3.povId&&id;T3.povId=id;T3.pz=1;T3.pox=0;T3.poy=0;$('pov').hidden=!id;if(id){var c=camById(id);$('povlabel').textContent=id+' · '+E.LENS[c.lens].n;}
+    if(from&&camera){T3.tw={t0:performance.now(),p0:camera.position.clone(),q0:new THREE.Vector3(orb.tx,orb.ty,orb.tz)};(function tick(){T3.render();if(T3.tw&&performance.now()-T3.tw.t0<720)requestAnimationFrame(tick);else{T3.tw=null;T3.render();}})();}else T3.tw=null;
+    T3.syncCams();T3.render();setHint();};
   $('povexit').addEventListener('click',function(){T3.pov(null);});
   function bind(){
     var el=renderer.domElement,P={},st=null,pin=null;
     el.addEventListener('contextmenu',function(e){e.preventDefault();});
     el.addEventListener('pointerdown',function(e){el.setPointerCapture(e.pointerId);P[e.pointerId]={x:e.clientX,y:e.clientY};var ids=Object.keys(P);
-      if(ids.length===2){var a=P[ids[0]],b=P[ids[1]];pin={d:Math.hypot(a.x-b.x,a.y-b.y),r:orb.r};st=null;return;}
+      if(ids.length===2){var a=P[ids[0]],b=P[ids[1]];pin={d:Math.hypot(a.x-b.x,a.y-b.y),r:orb.r,z:T3.pz};st=null;return;}
       st={x:e.clientX,y:e.clientY,pan:e.button===2||e.shiftKey,moved:false};});
-    el.addEventListener('pointermove',function(e){if(!(e.pointerId in P))return;P[e.pointerId]={x:e.clientX,y:e.clientY};if(T3.povId)return;
+    el.addEventListener('pointermove',function(e){if(!(e.pointerId in P))return;P[e.pointerId]={x:e.clientX,y:e.clientY};
+      if(T3.povId){if(T3.tw)return;if(pin){var ids2=Object.keys(P);if(ids2.length<2)return;var a2=P[ids2[0]],b2=P[ids2[1]];T3.pz=Math.max(0.15,Math.min(1,pin.z*pin.d/Math.hypot(a2.x-b2.x,a2.y-b2.y)));T3.povClamp();T3.render();return;}
+        if(!st)return;var pc=camById(T3.povId);if(!pc||pc.lens==='fish')return;var L=E.LENS[pc.lens],ddx=e.clientX-st.x,ddy=e.clientY-st.y;st.x=e.clientX;st.y=e.clientY;if(Math.abs(ddx)+Math.abs(ddy)>3)st.moved=true;
+        T3.pox-=ddx/(T3.vw||400)*2*Math.tan(L.hf/2*Math.PI/180)*T3.pz;T3.poy+=ddy/(T3.vh||225)*2*Math.tan(L.vf/2*Math.PI/180)*T3.pz;T3.povClamp();T3.render();return;}
       if(pin){var ids=Object.keys(P);if(ids.length<2)return;var a=P[ids[0]],b=P[ids[1]];orb.r=Math.max(8,Math.min(400,pin.r*pin.d/Math.hypot(a.x-b.x,a.y-b.y)));T3.render();return;}
       if(!st)return;var dx=e.clientX-st.x,dy=e.clientY-st.y;if(Math.abs(dx)+Math.abs(dy)>3)st.moved=true;st.x=e.clientX;st.y=e.clientY;
       if(st.pan){var k=orb.r*0.0016,c=Math.cos(orb.th),s=Math.sin(orb.th);orb.tx-=(dx*c+dy*s)*k;orb.tz-=(-dx*s+dy*c)*k;}
@@ -827,7 +881,8 @@ var T3={ready:false,povId:null};
       if(st&&!st.moved&&!T3.povId){var r=el.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(mouse,camera);var hit=ray.intersectObjects(pick);
         select(hit.length?hit[0].object.userData.id:null);}st=null;}
     el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
-    el.addEventListener('wheel',function(e){e.preventDefault();if(T3.povId)return;orb.r=Math.max(8,Math.min(400,orb.r*Math.exp(e.deltaY*0.0012)));T3.render();},{passive:false});
+    el.addEventListener('dblclick',function(){if(T3.povId){T3.pz=1;T3.pox=T3.poy=0;T3.render();}});
+    el.addEventListener('wheel',function(e){e.preventDefault();if(T3.povId){if(T3.tw)return;T3.pz=Math.max(0.15,Math.min(1,T3.pz*Math.exp(e.deltaY*0.0012)));T3.povClamp();T3.render();return;}orb.r=Math.max(8,Math.min(400,orb.r*Math.exp(e.deltaY*0.0012)));T3.render();},{passive:false});
   }
 })();
 
@@ -861,7 +916,7 @@ function groupOf(c){return S.cams.filter(function(q){return q===c||(c.pt&&q.pt==
 function pushUndo(kind,ids){var top=UNDO[UNDO.length-1],key=ids.slice().sort().join(',');
   if(top&&top.kind===kind&&top.key===key&&Date.now()-top.t<2500){top.t=Date.now();return;}
   UNDO.push({kind:kind,key:key,t:Date.now(),items:ids.map(function(id){return {id:id,prev:COMMITTED[kind][id]===undefined?null:COMMITTED[kind][id]};})});if(UNDO.length>60)UNDO.shift();updateUndo();}
-function commitCams(list){if(S.scen!=='current'){STORE.proposal=S.cams;save();return;}if(!list.length)return;
+function commitCams(list){list.forEach(syncRole);if(S.scen!=='current'){STORE.proposal=S.cams;save();return;}if(!list.length)return;
   pushUndo('cams',list.map(function(c){return c.id;}));
   list.forEach(function(c){var r={};CAMF.forEach(function(f){if(c[f]!==undefined)r[f]=c[f];});r.by=ME||'';r.u=Date.now();c.by=r.by;c.u=r.u;COMMITTED.cams[c.id]=canon(c,'cams');writeOv('cams',c.id,r);});}
 function commitCamDelete(c){if(S.scen!=='current'){STORE.proposal=S.cams.filter(function(q){return q!==c;});save();return;}
@@ -966,7 +1021,7 @@ function initShared(tries){tries=tries||0;
 /* ---------- network: cabinets, cable, conduit, fibre ----------
    Defaults come from an offline optimisation of the 17 Dec layout (net.js, same code as the button).
    The server position is an assumption (the office) until the network room is confirmed. */
-var NETDEF={k:2,cabs2:[[11.1,25.7],[67.75,20.13]],cabs3:[[4.25,25.7],[101.55,20.13],[50.85,20.13]],server:[4.5,37.5]};
+var NETDEF={k:2,cabs2:[[13.8,25.7],[76.2,20.13]],cabs3:[[4.25,25.7],[101.55,20.13],[50.85,20.13]],server:[4.5,37.5]};
 var NETS=clone(NETDEF),NPLAN=null,NCOL=['#0b62a8','#b5482f','#16845b'];
 SH.net=null;SH.netLoaded=false;SH.netWriting=false;SH.netPend=null;
 function validNet(r){function pt(a){return Array.isArray(a)&&a.length===2&&isFinite(a[0])&&isFinite(a[1]);}
@@ -981,18 +1036,20 @@ function flushNet(){if(SH.netWriting||!SH.netPend||!SH.db)return;var rec=SH.netP
     function(e){SH.netWriting=false;var c=e&&e.code;if(c==='invalid_argument'||c==='not_granted'||c==='revoked'){LOV.net=SH.netPend;SH.netPend=null;goReadonly();}else setTimeout(flushNet,3000);});}
 function netCams(){return S.cams.map(function(c){return {id:c.id,x:c.x,y:c.y,h:c.h,ext:c.ext,lens:c.lens};});}
 function netUpdate(){if(!window.NET||!S.cams)return;NPLAN=NET.plan(netCams(),NETS['cabs'+NETS.k],NETS.server,NET.P);if(S.tab==='net'&&!(drag&&drag.k==='net'))renderNet();}
-function hitNet(p){var best=null,bd=16,cabs=NETS['cabs'+NETS.k];cabs.forEach(function(c,i){var d=Math.hypot(X(c[0])-p.x,Y(c[1])-p.y);if(d<bd){bd=d;best=i;}});
+function hitNet(p){var best=null,bd=18,cabs=NETS['cabs'+NETS.k];cabs.forEach(function(c,i){var d=Math.hypot(X(c[0])-p.x,Y(c[1])-p.y);if(d<bd){bd=d;best=i;}});
   var d=Math.hypot(X(NETS.server[0])-p.x,Y(NETS.server[1])-p.y);if(d<bd)best='server';return best;}
 function lpath(a,b){ctx.moveTo(X(a[0]),Y(a[1]));ctx.lineTo(X(b[0]),Y(a[1]));ctx.lineTo(X(b[0]),Y(b[1]));}
-function drawNet(){if(!NPLAN)return;var cabs=NETS['cabs'+NETS.k];
+function drawNet(part){if(!NPLAN)return;var cabs=NETS['cabs'+NETS.k];
   ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  if(part!=='marks'){
   NPLAN.per.forEach(function(pc){ctx.strokeStyle=NCOL[pc.i%3];ctx.globalAlpha=0.55;
     pc.edges.forEach(function(e){ctx.lineWidth=Math.max(2,Math.min(7,1.5+e.cables*0.35));ctx.beginPath();lpath(e.a,e.b);ctx.stroke();});});
   ctx.globalAlpha=1;ctx.setLineDash([8,5]);ctx.lineWidth=2.5;ctx.strokeStyle='#7a5aa6';
   NPLAN.fibers.forEach(function(f){var a=cabs[f.from],b=f.to==='server'?NETS.server:cabs[f.to];ctx.beginPath();lpath(a,b);ctx.stroke();});ctx.setLineDash([]);
-  var sx=X(NETS.server[0]),sy=Y(NETS.server[1]);ctx.fillStyle='#7a5aa6';ctx.fillRect(sx-9,sy-9,18,18);ctx.fillStyle='#fff';ctx.font='600 11px '+css('--f-num');ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('S',sx,sy+0.5);
-  cabs.forEach(function(c,i){var x=X(c[0]),y=Y(c[1]);ctx.fillStyle=NCOL[i%3];ctx.fillRect(x-11,y-11,22,22);ctx.strokeStyle=css('--surface');ctx.lineWidth=2;ctx.strokeRect(x-11,y-11,22,22);ctx.fillStyle='#fff';ctx.font='600 12px '+css('--f-num');ctx.fillText('R'+(i+1),x,y+0.5);});
-  NPLAN.per.forEach(function(pc){pc.cams.forEach(function(id){var c=camById(id);if(!c)return;ctx.beginPath();ctx.arc(X(c.x),Y(c.y),9,0,Math.PI*2);ctx.strokeStyle=NCOL[pc.i%3];ctx.lineWidth=2;ctx.stroke();});});
+  NPLAN.per.forEach(function(pc){pc.cams.forEach(function(id){var c=camById(id);if(!c)return;ctx.beginPath();ctx.arc(X(c.x),Y(c.y),9,0,Math.PI*2);ctx.strokeStyle=NCOL[pc.i%3];ctx.lineWidth=2;ctx.stroke();});});}
+  if(part!=='lines'){
+  var sx=X(NETS.server[0]),sy=Y(NETS.server[1]);ctx.fillStyle='#7a5aa6';ctx.fillRect(sx-13,sy-10,26,20);ctx.fillStyle='#fff';ctx.font='700 11px '+css('--f-num');ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('DR',sx,sy+0.5);
+  cabs.forEach(function(c,i){var x=X(c[0]),y=Y(c[1]);ctx.fillStyle=NCOL[i%3];ctx.fillRect(x-11,y-11,22,22);ctx.strokeStyle=css('--surface');ctx.lineWidth=2;ctx.strokeRect(x-11,y-11,22,22);ctx.fillStyle='#fff';ctx.font='600 12px '+css('--f-num');ctx.fillText('R'+(i+1),x,y+0.5);});}
   ctx.restore();}
 function r10(v){return Math.ceil(v/10)*10;}
 function bomRows(){var P=NPLAN,T=P.totals,inner=S.cams.filter(function(c){return !c.ext;}),lens={};inner.forEach(function(c){var k=E.LENS[c.lens].n;lens[k]=(lens[k]||0)+1;});
@@ -1005,10 +1062,10 @@ function bomRows(){var P=NPLAN,T=P.totals,inner=S.cams.filter(function(c){return
   rows.push(['باتش بانل Cat6 بـ 24 منفذ',T.cabs,'']);
   rows.push(['كابل Cat6 (بكرة 305 م)',T.boxes+' بكرة',Math.round(T.cable)+' م محسوبة، أطول كابل '+fmt(T.maxRun,0)+' م']);
   rows.push(['مواسير فليكسبل 2 بوصة',r10(cond)+' م',r10(T.conduitCam)+' م للكاميرات + '+r10(T.conduitFiber)+' م لمسار الفايبر']);
-  rows.push(['كابل فايبر 4 كور',r10(T.fiber)+' م',P.fibers.map(function(f){return (f.to==='server'?'R'+(f.from+1)+'←السيرفر':'R'+(f.from+1)+'←R'+(f.to+1))+' '+Math.round(f.len)+' م';}).join('، ')]);
+  rows.push(['كابل فايبر 4 كور',r10(T.fiber)+' م',P.fibers.map(function(f){return (f.to==='server'?'R'+(f.from+1)+'←الداتا روم':'R'+(f.from+1)+'←R'+(f.to+1))+' '+Math.round(f.len)+' م';}).join('، ')]);
   rows.push(['وحدة SFP',T.sfp,'2 لكل وصلة فايبر']);
   rows.push(['باتش كورد فايبر LC-LC',2*links,'']);
-  rows.push(['علبة إنهاء فايبر صغيرة',T.cabs+1,'واحدة في كل كبينة وواحدة عند السيرفر']);
+  rows.push(['علبة إنهاء فايبر صغيرة',T.cabs+1,'واحدة في كل كبينة وواحدة في الداتا روم']);
   rows.push(['باتش كورد Cat6 قصير 0.5 م',T.cams,'داخل الكبائن']);
   rows.push(['رأس RJ45 أو كيستون',Math.ceil(T.cams*2*1.1),'طرفان لكل كاميرا + 10%']);
   rows.push(['علبة توصيل عند الكاميرا',T.cams,'']);
@@ -1021,18 +1078,66 @@ function netWarnings(){var P=NPLAN,w=[],cabs=NETS['cabs'+NETS.k];
     if(!c.n)w.push('الكبينة R'+(c.i+1)+' لا تخدم أي كاميرا.');});
   cabs.forEach(function(c,i){if(dustDist(c[0],c[1])<S.dustClear)w.push('الكبينة R'+(i+1)+' داخل مسافة الغبار من الفرن.');});
   return w;}
-function renderNet(){var el=$('netbody');if(!el||!NPLAN)return;var P=NPLAN,T=P.totals,cabs=NETS['cabs'+NETS.k];
-  var h='<p class="note" style="border-color:var(--accent)">الأرقام تقدير من المخطط وتتحدث مع أي تعديل على الكاميرات. مكان السيرفر (S) افتراض في المكتب: حرّكه لمكانه الحقيقي.</p>';
-  var w=netWarnings();if(w.length)h+='<div class="robox" style="border-color:var(--bad)">'+w.map(esc).join('<br>')+'</div>';
-  h+='<div class="tw"><table><tr><th>الكبينة</th><th>المحور</th><th class="n">كاميرات</th><th class="n">أطول كابل م</th><th class="n">سويتش</th></tr>';
+function renderNet(){var el=$('netbody');if(!el||!NPLAN)return;var P=NPLAN,T=P.totals;
+  var h='';var w=netWarnings();if(w.length)h+='<div class="robox" style="border-color:var(--bad)">'+w.map(esc).join('<br>')+'</div>';
+  h+='<section class="card"><h3>الكبائن</h3><div class="tw"><table><tr><th>الكبينة</th><th>المحور</th><th class="n">كاميرات</th><th class="n">أطول كابل م</th><th class="n">سويتش</th></tr>';
   P.per.forEach(function(c){h+='<tr><td><b style="color:'+NCOL[c.i%3]+'">R'+(c.i+1)+'</b>'+(c.main?' (الرئيسية)':'')+'</td><td class="num">'+E.gridRef(c.pos[0],c.pos[1])+'</td><td class="n">'+c.n+'</td><td class="n">'+fmt(c.maxRun,0)+'</td><td class="n">'+c.sw+'</td></tr>';});
-  h+='</table></div><h2>الكميات المطلوبة</h2><div class="tw"><table><tr><th>البند</th><th class="n">الكمية</th><th>ملاحظة</th></tr>';
-  bomRows().forEach(function(r){h+='<tr><td>'+esc(r[0])+'</td><td class="n">'+esc(r[1])+'</td><td style="font-size:12px;color:var(--muted)">'+esc(r[2])+'</td></tr>';});
-  h+='</table></div><div class="row"><button class="btn" id="netcopy">نسخ الكميات</button></div>';
-  h+='<h2>افتراضات الحساب</h2><div class="field"><label for="np-tray">ارتفاع المواسير (م)</label><input type="number" id="np-tray" step="0.5" min="2.5" max="12" value="'+NET.P.trayH+'"><span></span></div>'+
+  h+='<tr><td><b style="color:#7a5aa6">DR</b> الداتا روم</td><td class="num">'+E.gridRef(NETS.server[0],NETS.server[1])+'</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr></table></div>'+
+     '<p class="tip">مكان الداتا روم افتراض في المكتب: حرّكه لمكانه الحقيقي من «تحريك الكبائن والداتا روم».</p></section>';
+  h+='<section class="card"><h3>جدول الكميات</h3><div class="tw"><table><tr><th>البند</th><th class="n">الكمية</th><th>ملاحظة</th></tr>';
+  bomRows().forEach(function(r){h+='<tr><td>'+esc(r[0])+'</td><td class="n">'+esc(r[1])+'</td><td style="font-size:12.5px;color:var(--muted)">'+esc(r[2])+'</td></tr>';});
+  h+='</table></div><div class="row"><button class="btn" id="netcopy">نسخ الكميات</button></div></section>';
+  h+='<section class="card"><h3>المخطط التنفيذي المقترح</h3><div id="execwrap"></div><div class="row"><button class="btn" id="execdl">تنزيل الصورة PNG</button></div>'+
+     '<p class="tip">مسارات المواسير بلون كل كبينة، والفايبر بالبنفسجي المتقطع. يتحدّث مع أي تعديل على الكاميرات أو الكبائن.</p></section>';
+  h+='<details class="assume"><summary>افتراضات الحساب</summary><div class="field"><label for="np-tray">ارتفاع المواسير (م)</label><input type="number" id="np-tray" step="0.5" min="2.5" max="12" value="'+NET.P.trayH+'"><span></span></div>'+
      '<div class="field"><label for="np-waste">نسبة الهدر %</label><input type="number" id="np-waste" step="1" min="0" max="40" value="'+Math.round(NET.P.waste*100)+'"><span></span></div>'+
-     '<p style="font-size:12px;color:var(--muted)">الكابل يسير موازياً للجدران على ارتفاع المواسير، ويُضاف له الصعود من الكبينة (ارتفاعها '+NET.P.cabH+' م) والنزول للكاميرا و'+NET.P.slackCab+' م احتياط في الكبينة و'+NET.P.slackCam+' م عند الكاميرا ثم نسبة الهدر. المواسير تتبع أقصر شبكة تربط كاميرات كل كبينة. الماسورة 2 بوصة تأخذ حتى '+NET.P.conduitCap+' كابل Cat6. حد كابل Cat6 الواحد 90 م.</p>';
-  el.innerHTML=h;}
+     '<p class="tip">الكابل يسير موازياً للجدران على ارتفاع المواسير، ويُضاف له الصعود من الكبينة (ارتفاعها '+NET.P.cabH+' م) والنزول للكاميرا و'+NET.P.slackCab+' م احتياط في الكبينة و'+NET.P.slackCam+' م عند الكاميرا ثم نسبة الهدر. المواسير تتبع أقصر شبكة تربط كاميرات كل كبينة. الماسورة 2 بوصة تأخذ حتى '+NET.P.conduitCap+' كابل Cat6. حد كابل Cat6 الواحد 90 م.</p></details>';
+  el.innerHTML=h;
+  clearTimeout(renderNet.t);renderNet.t=setTimeout(function(){var url=execDrawing();var wr=$('execwrap');if(!wr||!url)return;wr.innerHTML='<img alt="المخطط التنفيذي المقترح لشبكة الكاميرات" src="'+url+'">';},60);}
+// Save the drawing: through the viewer's download prompt inside Claude, or a plain download on other hosts.
+document.addEventListener('click',function(e){if(!e.target||e.target.id!=='execdl')return;e.preventDefault();var url=execDrawing();if(!url)return;var name='door-factory-cctv-network-drawing.png';
+  function plain(){var a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();}
+  if(!(window.claude&&window.claude.use)){plain();return;}
+  window.claude.use('downloads').then(function(d){if(!d){toast2('التنزيل غير متاح في هذا العرض');return;}return fetch(url).then(function(r){return r.blob();}).then(function(b){return d.save({filename:name,data:b});}).then(function(){toast2('حُفظت الصورة');},function(err){if(!err||err.code!=='declined')toast2('تعذّر حفظ الصورة هنا');});});});
+// The proposed installation drawing: plan, conduit routes per cabinet, fibre, cabinets, data room and camera points, with a title block.
+var LOGO=null;(function(){var im=new Image();im.onload=function(){LOGO=im;};im.src='aitco-logo.svg';})();
+function execDrawing(){if(!NPLAN)return '';
+  var root=document.documentElement,prevTheme=root.getAttribute('data-theme');root.setAttribute('data-theme','light');
+  var W=2000,H=900,cvs=document.createElement('canvas');cvs.width=W;cvs.height=H;var g=cvs.getContext('2d');
+  g.fillStyle='#ffffff';g.fillRect(0,0,W,H);
+  var foot=150,pad=60,s=Math.min((W-2*pad)/M.W,(H-foot-2*pad)/M.H),ox=(W-M.W*s)/2,oy=pad+M.H*s+8;
+  var tx=function(x){return ox+x*s;},ty=function(y){return oy-y*s;};
+  var keepLayers=S.layers,keepSel=S.selObj;S.layers={plan:true,obj:true,grid:true,lab:true,fov:false,net:true};S.selObj=null;
+  var oV={s:V.s,ox:V.ox,oy:V.oy},octx=ctx;
+  try{
+    paintPlan(g,tx,ty,s,{cov:false,labels:true,planA:0.22,objA:0.1});
+    V.s=s;V.ox=ox;V.oy=oy;ctx=g;drawNet('lines');
+    var pts={};S.cams.forEach(function(c){var k=c.pt?('p'+c.pt+'@'+c.x.toFixed(1)+','+c.y.toFixed(1)):c.id;if(!pts[k])pts[k]={x:c.x,y:c.y,l:c.pt?String(c.pt):c.id.replace('CAM-',''),n:0};pts[k].n++;});
+    Object.keys(pts).forEach(function(k){var q=pts[k],x=tx(q.x),y=ty(q.y);g.beginPath();g.arc(x,y,10,0,Math.PI*2);g.fillStyle='#fff';g.fill();g.lineWidth=2;g.strokeStyle='#17212b';g.stroke();
+      g.fillStyle='#17212b';g.font='700 11px '+css('--f-num');g.textAlign='center';g.textBaseline='middle';g.fillText(q.l,x,y+0.5);
+      if(q.n>1){g.font='700 10px '+css('--f-num');g.fillStyle='#5b6875';g.fillText('×'+q.n,x+15,y-11);}});
+    drawNet('marks');
+  }finally{V.s=oV.s;V.ox=oV.ox;V.oy=oV.oy;ctx=octx;S.layers=keepLayers;S.selObj=keepSel;}
+  // title block
+  var T=NPLAN.totals,by=H-foot+20;g.strokeStyle='#17212b';g.lineWidth=2;g.strokeRect(20,by-10,W-40,foot-20);
+  g.beginPath();g.moveTo(W-330,by-10);g.lineTo(W-330,H-30);g.moveTo(520,by-10);g.lineTo(520,H-30);g.stroke();
+  g.direction='rtl';g.textAlign='right';g.textBaseline='top';g.fillStyle='#141414';
+  g.font='700 30px '+css('--f-body');g.fillText('المخطط التنفيذي المقترح لشبكة الكاميرات',W-350,by+6);
+  g.font='400 20px '+css('--f-body');g.fillStyle='#3a4550';
+  g.fillText('مصنع الأبواب وتشكيل المعادن · '+S.cams.length+' كاميرا · '+T.cabs+' كبينة 2U · كابل Cat6 '+Math.round(T.cable)+' م · مواسير 2 بوصة '+r10(T.conduitCam+T.conduitFiber)+' م · فايبر '+r10(T.fiber)+' م',W-350,by+52);
+  var d=new Date(),dd=('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear();
+  g.fillText('تقديري من المخطط factory1.dwg · '+dd+' · المسارات توضيحية وتُعتمد بعد المعاينة في الموقع',W-350,by+86);
+  // legend
+  var lx=500,ly=by+6;g.textAlign='right';g.font='400 19px '+css('--f-body');
+  function lg(draw,t){draw(lx-62,ly+12);g.fillStyle='#141414';g.fillText(t,lx-80,ly);ly+=33;}
+  lg(function(x,y){g.strokeStyle=NCOL[0];g.lineWidth=5;g.beginPath();g.moveTo(x,y);g.lineTo(x+50,y);g.stroke();},'مسار مواسير Cat6 (بلون الكبينة)');
+  lg(function(x,y){g.strokeStyle='#7a5aa6';g.lineWidth=3;g.setLineDash([10,6]);g.beginPath();g.moveTo(x,y);g.lineTo(x+50,y);g.stroke();g.setLineDash([]);},'فايبر بين الكبائن والداتا روم');
+  lg(function(x,y){g.fillStyle=NCOL[0];g.fillRect(x+14,y-11,22,22);g.fillStyle='#7a5aa6';g.fillRect(x+40,y-9,18,18);},'كبينة R · الداتا روم DR · رقم = نقطة كاميرا');
+  if(LOGO){var lw=270,lh=lw*LOGO.height/LOGO.width;try{g.drawImage(LOGO,W-30-lw,by+(foot-40-lh)/2-8,lw,lh);}catch(err){}}
+  g.direction='ltr';
+  if(prevTheme===null)root.removeAttribute('data-theme');else root.setAttribute('data-theme',prevTheme);
+  try{return cvs.toDataURL('image/png');}catch(err){return '';}
+}
 document.addEventListener('change',function(e){var id=e.target&&e.target.id;if(id==='np-tray'){NET.P.trayH=Math.max(2.5,Math.min(12,+e.target.value||5));netUpdate();draw();}
   else if(id==='np-waste'){NET.P.waste=Math.max(0,Math.min(0.4,(+e.target.value||0)/100));netUpdate();draw();}});
 document.addEventListener('click',function(e){if(!e.target||e.target.id!=='netcopy')return;var t=bomRows().map(function(r){return r[0]+': '+r[1]+(r[2]?' ('+r[2]+')':'');}).join('\n');
@@ -1041,11 +1146,11 @@ $('netk').addEventListener('change',function(){NETS.k=+this.value;saveNet();netU
 $('netopt').addEventListener('click',function(){var b=this;b.disabled=true;b.textContent='جارٍ الحساب…';setTimeout(function(){
   var cands=NET.candidates(M,S.objects,S.objects.filter(function(o){return o.dust;}),S.dustClear);
   NETS['cabs'+NETS.k]=NET.optimize(netCams(),cands,NETS.k,NETS.server,NET.P);saveNet();netUpdate();renderNet();draw();
-  b.disabled=false;b.textContent='اقترح أفضل أماكن للكبائن';toast2('اقتُرحت أماكن الكبائن');},30);});
-$('netedit').addEventListener('click',function(){S.netEdit=!S.netEdit;this.setAttribute('aria-pressed',S.netEdit);setView('2d');$('hint').textContent=S.netEdit?'اسحب مربعات الكبائن R أو مربع السيرفر S لتغيير أماكنها':'';draw();});
+  b.disabled=false;b.textContent='اقترح أفضل الأماكن';toast2('اقتُرحت أماكن الكبائن');},30);});
+$('netedit').addEventListener('click',function(){S.netEdit=!S.netEdit;this.setAttribute('aria-pressed',S.netEdit);setView('2d');setHint();draw();});
 function netReport(){if(!NPLAN)return '';var h='<h2>الشبكة والكميات ('+NPLAN.totals.cabs+' كبائن)</h2><div class="tw"><table><tr><th>البند</th><th class="n">الكمية</th><th>ملاحظة</th></tr>';
   bomRows().forEach(function(r){h+='<tr><td>'+esc(r[0])+'</td><td class="n">'+esc(r[1])+'</td><td>'+esc(r[2])+'</td></tr>';});
-  var w=netWarnings();return h+'</table></div>'+(w.length?'<p style="color:var(--bad)">'+w.map(esc).join('<br>')+'</p>':'');}
+  var w=netWarnings(),u=execDrawing();return h+'</table></div>'+(w.length?'<p style="color:var(--bad)">'+w.map(esc).join('<br>')+'</p>':'')+(u?'<h2>المخطط التنفيذي المقترح</h2><img alt="المخطط التنفيذي المقترح" style="width:100%;border:1px solid var(--line);border-radius:6px" src="'+u+'">':'');}
 function firstHelp(){var seen=false;try{seen=!!localStorage.getItem('door-factory-cctv-help');}catch(e){}$('myname').value=ME;if(!seen)$('help').hidden=false;}
 $('helpbtn').addEventListener('click',function(){$('myname').value=ME;$('help').hidden=false;});
 $('helpok').addEventListener('click',function(){ME=$('myname').value.trim().slice(0,40);try{localStorage.setItem('door-factory-cctv-name',ME);localStorage.setItem('door-factory-cctv-help','1');}catch(e){}$('help').hidden=true;});
@@ -1056,12 +1161,13 @@ $('zonejump').addEventListener('change',function(){var z=M.zones[+this.value];if
 /* ---------- view switching ---------- */
 function setView(v){
   if(v!=='3d'&&T3.povId)T3.pov(null);
-  S.view=v;$('v-2d').setAttribute('aria-pressed',v==='2d');$('v-3d').setAttribute('aria-pressed',v==='3d');$('v-rep').setAttribute('aria-pressed',v==='rep');
+  S.view=v;$('sp-2d').setAttribute('aria-pressed',v==='2d');$('sp-3d').setAttribute('aria-pressed',v==='3d');$('v-2d').setAttribute('aria-pressed',v==='2d');$('v-3d').setAttribute('aria-pressed',v==='3d');$('v-rep').setAttribute('aria-pressed',v==='rep');
   cv.hidden=v!=='2d';$('three').hidden=v!=='3d';$('report').hidden=v!=='rep';$('tools').hidden=v==='rep';
   if(v==='3d'){if(T3.init()){T3.resize();T3.syncCams();T3.render();}}
   if(v==='rep')renderReport();
   renderLegend();setHint();draw();
 }
+$('sp-2d').addEventListener('click',function(){setView('2d');});$('sp-3d').addEventListener('click',function(){setView('3d');});
 $('v-2d').addEventListener('click',function(){setView('2d');});$('v-3d').addEventListener('click',function(){setView('3d');});$('v-rep').addEventListener('click',function(){setView('rep');});
 window.addEventListener('resize',resize);
 $('grab').addEventListener('click',function(){var p=$('panel'),o=!p.classList.contains('open');p.classList.toggle('open',o);this.setAttribute('aria-expanded',o);this.setAttribute('aria-label',o?'تصغير اللوحة':'توسيع اللوحة');setTimeout(resize,230);});

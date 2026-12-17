@@ -182,6 +182,8 @@ td.n,th.n{font-family:var(--f-num);direction:ltr;text-align:end;font-variant-num
 
 /* ---------- phones, tablets and touch. 17 Dec 2026, Belal: «اجعل التوأمة مدعومة بالكامل للجوال … وعمل alignment» ---------- */
 html,body{overscroll-behavior:none}
+.on-touch{display:none}
+@media (pointer:coarse){.on-touch{display:inline}.on-mouse{display:none}}
 .tabbody{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .stat b{text-align:right}
 /* the columns of a camera row line up from row to row: lens, then area, each in its own width */
@@ -389,7 +391,7 @@ html,body{overscroll-behavior:none}
   <div class="box">
     <h2 id="help-h">تعديل أماكن كاميرات المصنع</h2>
     <ol>
-      <li><b>حرّك المخطط:</b> بالزر الأوسط للفأرة مثل أوتوكاد، أو Shift مع السحب. العجلة للتكبير، ونقرتان بالزر الأوسط لملء الشاشة. على الجوال بإصبع واحد.</li>
+      <li><b>حرّك المخطط:</b> <span class="on-mouse">بالزر الأوسط للفأرة مثل أوتوكاد، أو Shift مع السحب. العجلة للتكبير، ونقرتان بالزر الأوسط لملء الشاشة.</span><span class="on-touch">اسحب بإصبع واحد، وقرّب أو بعّد بإصبعين، وانقر مرتين على الفراغ لملء الشاشة. في الأبعاد الثلاثة: إصبع للدوران وإصبعان للتكبير والإزاحة.</span></li>
       <li><b>اختر كاميرا:</b> من القائمة أو بالنقر على رقم نقطتها. النقرة التالية على النقطة نفسها تنتقل لكاميرتها التالية.</li>
       <li><b>انقلها:</b> بعد اختيارها اسحب رقم النقطة. كاميرات النقطة الواحدة تتحرك معاً، ولا تتحرك كاميرا غير مختارة.</li>
       <li><b>غيّر اتجاهها:</b> اسحب الدائرة البيضاء الصغيرة أمام الكاميرا المختارة.</li>

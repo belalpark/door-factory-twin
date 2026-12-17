@@ -128,6 +128,9 @@ td.n,th.n{font-family:var(--f-num);direction:ltr;text-align:end;font-variant-num
 .bar i{display:block;height:100%;background:var(--ok)}
 #report{position:absolute;inset:0;overflow:auto;background:var(--bg);padding:20px 16px}
 #report .doc{max-width:980px;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:20px 22px}
+.rhead{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:2px solid var(--brand);padding-bottom:10px;margin-bottom:12px}
+.rhead h1{font-size:22px;margin:0;line-height:1.3}
+.rhead img{flex:none;height:56px;background:#fff;border-radius:6px;padding:2px 6px}
 #report h2{font-size:15px;margin-top:22px}
 #report p,#report li{max-width:70ch}
 .tw{overflow-x:auto}
@@ -176,6 +179,92 @@ td.n,th.n{font-family:var(--f-num);direction:ltr;text-align:end;font-variant-num
   .brand h1{font-size:15px;white-space:normal;line-height:1.25}
   main:has(.panel.open) .legend,main:has(.panel.open) .tools{display:none}
 }
+
+/* ---------- phones, tablets and touch. 17 Dec 2026, Belal: «اجعل التوأمة مدعومة بالكامل للجوال … وعمل alignment» ---------- */
+html,body{overscroll-behavior:none}
+.tabbody{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.stat b{text-align:right}
+/* the columns of a camera row line up from row to row: lens, then area, each in its own width */
+.camrow .m{flex:none;text-align:left}
+.camrow .dir+.m{width:4.4em}
+.camrow .m+.m{width:7.2em}
+.objrow .m{min-width:5.2em;text-align:left}
+.savechip{cursor:default}
+/* a finger needs larger keys; iOS zooms into any box whose text is under 16px, so boxes keep 16px */
+@media (pointer:coarse){
+  input,select,textarea{font-size:16px}
+  .seg button{height:36px;padding:0 14px}
+  .ibtn{width:38px;height:38px}
+  .btn{min-height:38px}
+  .tools select{height:36px}
+  .tabs button{padding:12px 0 10px}
+  .camrow{min-height:42px} .camrow.flat{min-height:44px} .objrow{min-height:42px}
+  .field{margin:8px 0}
+  .field input[type=number],.field input[type=text],.field select{min-height:36px}
+  .field input[type=range]{height:32px}
+  .checks label{display:flex;align-items:center;gap:6px;min-height:34px}
+  .alert{padding:9px 12px}
+  .grab{padding:14px 0 14px}
+}
+@media (max-width:860px){
+  .top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 10px;padding:8px 12px}
+  .brand{min-width:0}
+  .brand .logo{height:24px}
+  .brand h1{font-size:15px;line-height:1.2;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .top>.seg{grid-column:1 / -1;width:auto}
+  .savebar{gap:6px}
+  /* the save state as a coloured dot; its words show on a tap */
+  .savechip{width:30px;height:30px;padding:0;justify-content:center;font-size:0;gap:0;cursor:pointer}
+  .savechip::before{width:10px;height:10px}
+  .panel{height:46vh;height:46dvh}
+  .panel.open{height:62vh;height:62dvh}
+  .tabbody{padding:10px 14px 14px}
+}
+@media (max-width:860px) and (min-width:600px){
+  .panel{height:44vh;height:44dvh}
+  .panel.open{height:56vh;height:56dvh}
+  .tabbody>*{max-width:640px;margin-inline:auto}
+}
+/* a phone turned sideways: the list beside the plan, as on a computer, in one short header row */
+@media (orientation:landscape) and (max-height:520px){
+  .top{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;padding:6px 12px}
+  .brand{flex:1;min-width:0;order:0}
+  .brand p{display:none}
+  .brand .bt{border:0;padding:0}
+  .brand .logo{height:24px}
+  .brand h1{font-size:15px;white-space:nowrap;display:block;overflow:hidden;text-overflow:ellipsis}
+  .top>.seg{order:0;width:auto;flex:none} .top>.seg button{flex:none;height:32px}
+  .savebar{order:0}
+  .savechip{width:30px;height:30px;padding:0;justify-content:center;font-size:0;gap:0;cursor:pointer}
+  main,main.split{grid-template-columns:minmax(290px,40%) minmax(0,1fr);grid-template-rows:none}
+  .panel,.panel.open{order:0;height:auto;border-radius:0;box-shadow:none;margin:0;border-inline-end:1px solid var(--line);z-index:auto}
+  .stage{order:0}
+  .grab{display:none}
+  .stats{padding:6px 12px;border-bottom:1px solid var(--line)}
+  .stat b{font-size:16px} .stat span{font-size:11px}
+  .alert{margin:6px 12px 0;width:calc(100% - 24px)}
+  .tabbody{padding:8px 12px 12px}
+  .hint{display:none}
+  .tools{top:8px;inset-inline-start:8px;max-width:calc(100% - 16px)} .tools select{display:none}
+  .legend{bottom:8px;inset-inline-end:8px;max-width:calc(100% - 16px);padding:4px 8px}
+  main:has(.panel.open) .legend,main:has(.panel.open) .tools{display:flex}
+  #pov{top:52px}
+}
+
+/* the report alone fills a small screen: the list beside or under it has nothing to do with reading it */
+@media (max-width:860px){
+  main[data-view=rep]{grid-template-rows:minmax(0,1fr)}
+  main[data-view=rep] .panel{display:none}
+  #report{padding:12px 10px}
+  #report .doc{padding:14px 14px}
+  .rhead{flex-direction:column-reverse;align-items:flex-start;gap:8px}
+  .rhead h1{font-size:19px}
+  .rhead img{height:44px}
+}
+@media (orientation:landscape) and (max-height:520px){
+  main[data-view=rep]{grid-template-columns:minmax(0,1fr)}
+  main[data-view=rep] .panel{display:none}
+}
 </style>
 </head>
 <body>
@@ -195,7 +284,7 @@ td.n,th.n{font-family:var(--f-num);direction:ltr;text-align:end;font-variant-num
     <button class="ibtn" id="helpbtn" title="طريقة الاستخدام" aria-label="طريقة الاستخدام"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
   </div>
 </header>
-<main>
+<main data-view="2d">
   <aside class="panel" id="panel">
     <button class="grab" id="grab" aria-label="توسيع اللوحة" aria-expanded="false"></button>
     <div class="stats" aria-live="polite">
@@ -548,7 +637,7 @@ cv.addEventListener('pointerdown',function(e){
 cv.addEventListener('pointermove',function(e){
   if(!(e.pointerId in ptrs))return;var p=evPos(e);ptrs[e.pointerId]=p;
   if(pinch){var ids=Object.keys(ptrs);if(ids.length<2)return;var a=ptrs[ids[0]],b=ptrs[ids[1]],d=Math.hypot(a.x-b.x,a.y-b.y),k=d/pinch.d;
-    V.s=Math.max(1.2,Math.min(80,pinch.s*k));var r=V.s/pinch.s;V.ox=pinch.cx-(pinch.cx-pinch.ox)*r;V.oy=pinch.cy-(pinch.cy-pinch.oy)*r;draw();return;}
+    V.s=Math.max(1.2,Math.min(80,pinch.s*k));var r=V.s/pinch.s,pmx=(a.x+b.x)/2,pmy=(a.y+b.y)/2;V.ox=pmx-(pinch.cx-pinch.ox)*r;V.oy=pmy-(pinch.cy-pinch.oy)*r;V.user=true;draw();return;}
   if(!drag)return;
   if(drag.k==='click'){if(Math.hypot(p.x-drag.x,p.y-drag.y)>4)drag.moved=true;return;}
   if(drag.k==='none')return;
@@ -561,7 +650,11 @@ cv.addEventListener('pointermove',function(e){
     if(drag.t==='server')NETS.server=[nx,ny];else NETS['cabs'+NETS.k][drag.t]=[nx,ny];drag.moved=true;netUpdate();draw();}
   else if(drag.k==='rot'){drag.moved=true;var ang=Math.atan2(-(p.y-Y(drag.c.y)),p.x-X(drag.c.x))*180/Math.PI;drag.c.yaw=Math.round((ang+360)%360);live();}
 });
-function endPtr(e){delete ptrs[e.pointerId];if(Object.keys(ptrs).length<2)pinch=null;
+var lastTap={t:0,x:0,y:0};
+function endPtr(e){delete ptrs[e.pointerId];var left=Object.keys(ptrs);
+  if(pinch&&left.length<2){pinch=null;if(left.length===1){var q=ptrs[left[0]];drag={k:'pan',x:q.x,y:q.y,ox:V.ox,oy:V.oy,moved:true};}return;}
+  if(drag&&drag.k==='pan'&&!drag.real&&!drag.moved&&e.pointerType==='touch'){var tp=evPos(e),now=Date.now();
+    if(now-lastTap.t<320&&Math.hypot(tp.x-lastTap.x,tp.y-lastTap.y)<30){lastTap.t=0;V.user=false;fit();draw();drag=null;return;}lastTap={t:now,x:tp.x,y:tp.y};}
   cv.style.cursor=S.adding||S.addingObj?'crosshair':'';
   if(drag&&!drag.moved&&(drag.k==='click'||(drag.k==='pan'&&!drag.real))){if(drag.obj&&S.tab==='obj'){selectObj(drag.obj);}else{if(S.sel)select(null);if(S.selObj)selectObj(null);}}
   if(drag&&drag.k==='obj'){if(drag.moved){commitObjs([drag.o]);objChanged();}}
@@ -641,7 +734,9 @@ $('reset').addEventListener('click',function(){
   resetArm=0;this.textContent='استعادة هذا التوزيع';S.sel=null;masks={};
   if(S.scen==='current'){Object.keys(effOv('cams')).forEach(function(id){resetOv('cams',id,true);});UNDO=UNDO.filter(function(u){return u.kind!=='cams';});rebuildFromOV();}
   else{S.cams=clone(DEFAULTS.proposal);STORE.proposal=S.cams;save();renderEditor();recompute();if(T3.ready){T3.syncCams();T3.render();}}});
+var COARSE=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
 function setHint(){var h=$('hint');if(S.view==='rep'){h.hidden=true;return;}h.hidden=false;
+  if(COARSE&&!S.adding&&!S.addingObj&&!S.netEdit){h.textContent=S.view==='2d'?(S.editObj&&S.tab==='obj'?'اختر ماكينة ثم اسحبها · اسحب الفراغ للتحريك':'اسحب بإصبع للتحريك · بإصبعين للتكبير · انقر مرتين للملاءمة'):(T3.povId?'اسحب للنظر داخل مجال الرؤية · بإصبعين للتقريب · انقر مرتين للرجوع':'اسحب للدوران · بإصبعين للتكبير والإزاحة · انقر كاميرا لاختيارها');return;}
   h.textContent=S.adding?'انقر على المخطط في مكان الكاميرا الجديدة':S.addingObj?'انقر على المخطط لوضع الماكينة الجديدة (3×2 م)، ثم عدّل مقاسها':S.netEdit?'اسحب مربعات الكبائن R أو مربع الداتا روم DR لتغيير أماكنها':(S.view==='2d'?(S.editObj&&S.tab==='obj'?'اختر ماكينة ثم اسحبها · الزر الأوسط أو Shift للتحريك':'الزر الأوسط أو Shift للتحريك · العجلة للتكبير'):(T3.povId?'اسحب للنظر داخل مجال رؤية الكاميرا · العجلة للتقريب':'اسحب للدوران · Shift+سحب أو الزر الأيمن للإزاحة · العجلة للتكبير · انقر كاميرا لاختيارها'));
 }
 
@@ -714,7 +809,7 @@ TABS.forEach(function(p){$(p[0]).addEventListener('click',function(){TABS.forEac
 
 /* ---------- report ---------- */
 function renderReport(){
-  var Z=M.zones,h='<div class="doc"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:2px solid var(--brand);padding-bottom:10px;margin-bottom:12px"><h1 style="font-size:22px;margin:0">مصنع الأبواب وتشكيل المعادن<br><span style="font-size:15px;font-weight:400;color:var(--muted)">تقرير توزيع كاميرات المراقبة</span></h1><img src="aitco-logo.svg" alt="AITCO" style="height:56px;background:#fff;border-radius:6px;padding:2px 6px"></div><p style="color:var(--muted);margin:0">يتحدّث تلقائياً مع كل تعديل في المخطط.</p>';
+  var Z=M.zones,h='<div class="doc"><div class="rhead"><h1>مصنع الأبواب وتشكيل المعادن<br><span style="font-size:15px;font-weight:400;color:var(--muted)">تقرير توزيع كاميرات المراقبة</span></h1><img src="aitco-logo.svg" alt="AITCO"></div><p style="color:var(--muted);margin:0">يتحدّث تلقائياً مع كل تعديل في المخطط.</p>';
   h+='<h2>الخلاصة</h2><p>'+S.cams.length+' كاميرا تغطي <b class="num">'+fmt(res.cov/res.total*100,1)+'%</b> من المساحة المقيَّمة (<span class="num">'+fmt(res.total)+' m²</span>) عند معيار <span class="num">'+S.minPpm+'</span> بكسل/م وارتفاع تحليل <span class="num">'+fmt(S.t,1)+' m</span>. المساحة غير المغطاة <b class="num">'+fmt(res.total-res.cov)+' m²</b>، والمغطاة بكاميرتين أو أكثر <span class="num">'+fmt(res.cov2/res.total*100,1)+'%</span>.</p>';
   var other=S.scen==='current'?'proposal':'current',oc=other==='current'?mergeList(DEFAULTS.current,effOv('cams'),'cams'):(STORE.proposal||DEFAULTS.proposal),om=E.combine(oc.map(function(c){return E.camMask(c,occ);}),occ,S.minPpm);
   var nm={current:'المعتمد',proposal:'المقترح الآلي'};
@@ -761,9 +856,10 @@ var T3={ready:false,povId:null};
   function clearGroup(g){while(g.children.length){var o=g.children[0];g.remove(o);o.traverse(function(n){if(n.geometry)n.geometry.dispose();var m=n.material;if(m)(Array.isArray(m)?m:[m]).forEach(function(mm){if(mm.map)mm.map.dispose();mm.dispose();});});}}
   function orbPos(){return new THREE.Vector3(orb.tx+orb.r*Math.sin(orb.ph)*Math.sin(orb.th),orb.ty+orb.r*Math.cos(orb.ph),orb.tz+orb.r*Math.sin(orb.ph)*Math.cos(orb.th));}
   T3.init=function(){
-    if(T3.ready)return true;
+    if(T3.ready)return true;if(T3.failed)return false;
     if(!window.THREE){host.innerHTML='<p style="padding:70px 20px;text-align:center">تعذّر تحميل مكتبة العرض ثلاثي الأبعاد. تحقق من الاتصال ثم أعد فتح الصفحة.</p>';return false;}
-    renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+    try{renderer=new THREE.WebGLRenderer({antialias:true});}catch(err){host.innerHTML='<p style="padding:70px 20px;text-align:center">العرض ثلاثي الأبعاد غير متاح على هذا المتصفح أو الجهاز. المخطط والتقرير يعملان كالمعتاد.</p>';T3.failed=true;return false;}
+    renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
     host.appendChild(renderer.domElement);renderer.domElement.style.touchAction='none';
     scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(45,1,0.1,900);
     scene.add(new THREE.HemisphereLight(0xffffff,0x8899aa,0.95));var dl=new THREE.DirectionalLight(0xffffff,0.55);dl.position.set(60,120,40);scene.add(dl);
@@ -852,17 +948,21 @@ var T3={ready:false,povId:null};
     var el=renderer.domElement,P={},st=null,pin=null;
     el.addEventListener('contextmenu',function(e){e.preventDefault();});
     el.addEventListener('pointerdown',function(e){el.setPointerCapture(e.pointerId);P[e.pointerId]={x:e.clientX,y:e.clientY};var ids=Object.keys(P);
-      if(ids.length===2){var a=P[ids[0]],b=P[ids[1]];pin={d:Math.hypot(a.x-b.x,a.y-b.y),r:orb.r,z:T3.pz};st=null;return;}
+      if(ids.length===2){var a=P[ids[0]],b=P[ids[1]];pin={d:Math.hypot(a.x-b.x,a.y-b.y),r:orb.r,z:T3.pz,mx:(a.x+b.x)/2,my:(a.y+b.y)/2};st=null;return;}
       st={x:e.clientX,y:e.clientY,pan:e.button===2||e.shiftKey,moved:false};});
     el.addEventListener('pointermove',function(e){if(!(e.pointerId in P))return;P[e.pointerId]={x:e.clientX,y:e.clientY};
       if(T3.povId){if(T3.tw)return;if(pin){var ids2=Object.keys(P);if(ids2.length<2)return;var a2=P[ids2[0]],b2=P[ids2[1]];T3.pz=Math.max(0.15,Math.min(1,pin.z*pin.d/Math.hypot(a2.x-b2.x,a2.y-b2.y)));T3.povClamp();T3.render();return;}
         if(!st)return;var pc=camById(T3.povId);if(!pc||pc.lens==='fish')return;var L=E.LENS[pc.lens],ddx=e.clientX-st.x,ddy=e.clientY-st.y;st.x=e.clientX;st.y=e.clientY;if(Math.abs(ddx)+Math.abs(ddy)>3)st.moved=true;
         T3.pox-=ddx/(T3.vw||400)*2*Math.tan(L.hf/2*Math.PI/180)*T3.pz;T3.poy+=ddy/(T3.vh||225)*2*Math.tan(L.vf/2*Math.PI/180)*T3.pz;T3.povClamp();T3.render();return;}
-      if(pin){var ids=Object.keys(P);if(ids.length<2)return;var a=P[ids[0]],b=P[ids[1]];orb.r=Math.max(8,Math.min(400,pin.r*pin.d/Math.hypot(a.x-b.x,a.y-b.y)));T3.render();return;}
+      if(pin){var ids=Object.keys(P);if(ids.length<2)return;var a=P[ids[0]],b=P[ids[1]];orb.r=Math.max(8,Math.min(400,pin.r*pin.d/Math.hypot(a.x-b.x,a.y-b.y)));
+        var mx=(a.x+b.x)/2,my=(a.y+b.y)/2,pdx=mx-pin.mx,pdy=my-pin.my,pk=orb.r*0.0016,pc2=Math.cos(orb.th),ps2=Math.sin(orb.th);pin.mx=mx;pin.my=my;
+        orb.tx-=(pdx*pc2+pdy*ps2)*pk;orb.tz-=(-pdx*ps2+pdy*pc2)*pk;T3.render();return;}
       if(!st)return;var dx=e.clientX-st.x,dy=e.clientY-st.y;if(Math.abs(dx)+Math.abs(dy)>3)st.moved=true;st.x=e.clientX;st.y=e.clientY;
       if(st.pan){var k=orb.r*0.0016,c=Math.cos(orb.th),s=Math.sin(orb.th);orb.tx-=(dx*c+dy*s)*k;orb.tz-=(-dx*s+dy*c)*k;}
       else{orb.th-=dx*0.006;orb.ph=Math.max(0.08,Math.min(1.5,orb.ph-dy*0.005));}T3.render();});
-    function up(e){delete P[e.pointerId];if(Object.keys(P).length<2)pin=null;
+    var tap3={t:0};
+    function up(e){delete P[e.pointerId];if(Object.keys(P).length<2){if(pin){pin=null;st=null;return;}}
+      if(e.pointerType==='touch'&&st&&!st.moved&&T3.povId){var tn=Date.now();if(tn-tap3.t<320){tap3.t=0;T3.pz=1;T3.pox=T3.poy=0;T3.render();st=null;return;}tap3.t=tn;}
       if(st&&!st.moved&&!T3.povId){var r=el.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(mouse,camera);var hit=ray.intersectObjects(pick);
         var hid=hit.length?hit[0].object.userData.id:null;if(hid&&S.tab!=='cams')$('t-cams').click();select(hid);}st=null;}
     el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
@@ -956,7 +1056,7 @@ function setSave(){var ch=$('savechip'),rb=$('robox');if(!ch)return;
   else if(SH.mode==='shared'){if(!(SH.loaded.cams&&SH.loaded.objs)){t='جارٍ تحميل آخر التعديلات…';cls+=' busy';}else if(pendingCount()){t='جارٍ الحفظ…';cls+=' busy';}else{t='محفوظ للجميع';cls+=' ok';}}
   else if(SH.mode==='readonly'){t='عرض فقط: تعديلاتك على جهازك';cls+=' warn';}
   else{t='نسخة عرض: الحفظ على جهازك فقط';cls+=' warn';}
-  ch.className=cls;ch.textContent=t;
+  ch.className=cls;ch.textContent=t;ch.title=t;ch.setAttribute('aria-label',t);
   var hs=$('help-save');if(hs)hs.innerHTML=SH.mode==='shared'||SH.mode==='connecting'?'<b>الحفظ تلقائي</b> ويظهر للجميع. زر «تراجع» يلغي آخر تعديل.':'<b>هذه نسخة عرض:</b> تعديلاتك تُحفظ على جهازك فقط. لإرسالها اضغط «نسخ تعديلاتي لإرسالها» وأرسل النص لبلال.';
   var showRo=(SH.mode==='readonly'||SH.mode==='local')&&lovCount()>0;rb.hidden=!showRo;
   if(showRo)$('robox-t').textContent='عندك '+lovCount()+' تعديل محفوظ على هذا الجهاز فقط. انسخها وأرسلها لبلال (واتساب مثلاً) ليضيفها للتوزيع المشترك.';}
@@ -968,6 +1068,7 @@ function undo(){var top=UNDO[UNDO.length-1];if(!top||(top.kind==='cams'&&S.scen!
     else{var r=JSON.parse(it.prev);r.by=ME||'';r.u=Date.now();writeOv(kind,it.id,r);}});
   rebuildFromOV();toast2('تم التراجع');}
 $('undo').addEventListener('click',undo);
+$('savechip').addEventListener('click',function(){if(getComputedStyle(this).fontSize==='0px')toast2(this.textContent);});
 $('k-dust-box').addEventListener('click',function(){var c=S.cams.filter(camWarn)[0];if(!c)return;if(S.tab!=='cams')$('t-cams').click();setView('2d');select(c.id);V.ox+=V.w/2-X(c.x);V.oy+=V.h/2-Y(c.y);V.user=true;draw();});
 document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&(e.key==='z'||e.key==='Z')&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();undo();}});
 function toast2(t){var el=$('toast2');el.textContent=t;el.hidden=false;clearTimeout(toast2.t);toast2.t=setTimeout(function(){el.hidden=true;},3200);}
@@ -1167,7 +1268,7 @@ $('zonejump').addEventListener('change',function(){var z=M.zones[+this.value];if
 /* ---------- view switching ---------- */
 function setView(v){
   if(v!=='3d'&&T3.povId)T3.pov(null);
-  S.view=v;$('sp-2d').setAttribute('aria-pressed',v==='2d');$('sp-3d').setAttribute('aria-pressed',v==='3d');$('v-2d').setAttribute('aria-pressed',v==='2d');$('v-3d').setAttribute('aria-pressed',v==='3d');$('v-rep').setAttribute('aria-pressed',v==='rep');
+  S.view=v;document.querySelector('main').dataset.view=v;$('sp-2d').setAttribute('aria-pressed',v==='2d');$('sp-3d').setAttribute('aria-pressed',v==='3d');$('v-2d').setAttribute('aria-pressed',v==='2d');$('v-3d').setAttribute('aria-pressed',v==='3d');$('v-rep').setAttribute('aria-pressed',v==='rep');
   cv.hidden=v!=='2d';$('three').hidden=v!=='3d';$('report').hidden=v!=='rep';$('tools').hidden=v==='rep';
   if(v==='3d'){if(T3.init()){T3.refresh();T3.render();}}
   if(v==='rep')renderReport();
@@ -1176,6 +1277,9 @@ function setView(v){
 $('sp-2d').addEventListener('click',function(){setView('2d');});$('sp-3d').addEventListener('click',function(){setView('3d');});
 $('v-2d').addEventListener('click',function(){setView('2d');});$('v-3d').addEventListener('click',function(){setView('3d');});$('v-rep').addEventListener('click',function(){setView('rep');});
 window.addEventListener('resize',resize);
+// the stage changes size without the window changing too (the list opening on a phone, the report taking the screen,
+// the phone's address bar): follow the stage itself, once a frame at most
+if(window.ResizeObserver){var rsq=0,lastSz='';new ResizeObserver(function(){var r=$('stage').getBoundingClientRect(),sz=Math.round(r.width)+'x'+Math.round(r.height);if(sz===lastSz||!r.width||!r.height)return;lastSz=sz;cancelAnimationFrame(rsq);rsq=requestAnimationFrame(resize);}).observe($('stage'));}
 $('grab').addEventListener('click',function(){var p=$('panel'),o=!p.classList.contains('open');p.classList.toggle('open',o);this.setAttribute('aria-expanded',o);this.setAttribute('aria-label',o?'تصغير اللوحة':'توسيع اللوحة');setTimeout(resize,230);});
 if(window.matchMedia)window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){draw();if(T3.ready){T3.paintFloor();T3.render();}});
 

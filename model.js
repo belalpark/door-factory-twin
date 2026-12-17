@@ -1,0 +1,118 @@
+/* Factory model: coordinates in metres, origin at the SW corner of the dimensioned outline (x east, y north).
+   Walls and equipment boxes were read from factory1.dwg; names and heights are assumptions (the drawing has no labels). */
+(function (root) {
+  var M = {};
+  M.W = 135.45; M.H = 40.15;
+  M.GX = [0.12, 8.6, 33.95, 42.4, 50.85, 59.3, 67.75, 76.2, 84.65, 93.1, 101.55, 110.0, 118.45, 126.9, 135.35];
+  M.GY = [0.14, 6.4, 20.13, 25.65, 30.68, 35.71, 40.02];
+  M.GXL = 'ABCDEFGHIJKLMNO'.split(''); M.GYL = ['1', '2', '3', '4', '5', '6', '7'];
+
+  // Full-height walls [x1,y1,x2,y2,kind]  kind: p perimeter, i interior
+  M.walls = [
+    [0, 0, 135.45, 0, 'p'], [135.45, 0, 135.45, 40.15, 'p'], [0, 40.15, 135.45, 40.15, 'p'],
+    [0, 0, 0, 17.2, 'p'], [0, 23.0, 0, 40.15, 'p'],
+    // south-west workshop
+    [8.5, 17.2, 34.0, 17.2, 'i'], [34.0, 0, 34.0, 17.2, 'i'],
+    // office block
+    [0, 26.0, 8.5, 26.0, 'i'], [10.6, 26.0, 17.0, 26.0, 'i'],
+    [17.0, 26.0, 17.0, 34.6, 'i'], [17.0, 35.5, 17.0, 36.3, 'i'], [17.0, 37.3, 17.0, 40.15, 'i'],
+    [0, 35.6, 5.2, 35.6, 'i'], [6.2, 35.6, 8.5, 35.6, 'i'], [11.5, 35.6, 17.0, 35.6, 'i'],
+    [8.5, 35.6, 8.5, 40.15, 'i'], [11.5, 35.6, 11.5, 40.15, 'i'],
+    // unnamed enclosed area on the south wall
+    [67.8, 5.5, 93.2, 5.5, 'i'], [67.8, 0, 67.8, 5.5, 'i'], [93.2, 0, 93.2, 5.5, 'i'], [72.9, 0, 72.9, 5.5, 'i'],
+    // hall partitions drawn in blue on the 17 Dec sheet, confirmed by Belal as walls
+    [12.9, 26.0, 12.9, 35.6, 'i'], [7.8, 30.4, 16.3, 30.4, 'i']
+  ];
+
+  // Openings (for drawing and for entrance cameras) [x1,y1,x2,y2,type,label]
+  M.doors = [
+    [0, 17.2, 0, 23.0, 'gate', 'بوابة غربية'],
+    [34.0, 40.15, 42.5, 40.15, 'gate', 'بوابة شمالية 1'],
+    [93.1, 40.15, 101.6, 40.15, 'gate', 'بوابة شمالية 2'],
+    [48.9, 40.15, 49.9, 40.15, 'door', 'باب أفراد 1'],
+    [64.6, 40.15, 65.6, 40.15, 'door', 'باب أفراد 2'],
+    [86.4, 40.15, 87.4, 40.15, 'door', 'باب أفراد 3'],
+    [0.3, 17.2, 8.5, 17.2, 'gate', 'باب الورشة المنزلق']
+  ];
+
+  // Zones for statistics [id,name,x1,y1,x2,y2] (first match wins)
+  M.zones = [
+    ['of1', 'مكتب (شمال غرب)', 0, 35.6, 8.5, 40.15],
+    ['st', 'الدرج', 8.5, 35.6, 11.5, 40.15],
+    ['of2', 'غرفة بجوار الدرج', 11.5, 35.6, 17.0, 40.15],
+    ['hall', 'القاعة بجوار المكاتب', 0, 26.0, 17.0, 35.6],
+    ['sw', 'الورشة الجنوبية الغربية', 0, 0, 34.0, 17.2],
+    ['sr', 'حيّز مغلق غير مسمّى (جنوب)', 67.8, 0, 93.2, 5.5],
+    ['west', 'المدخل الغربي والممر', 0, 17.2, 18.5, 26.0],
+    ['p1', 'الإنتاج — غرب (C–G)', 17.0, 0, 67.75, 40.15],
+    ['p2', 'الإنتاج — وسط (G–K)', 67.75, 0, 101.55, 40.15],
+    ['p3', 'الدهان والتشطيب — شرق (K–O)', 101.55, 0, 135.45, 40.15]
+  ];
+  // zones not assessed (private / unknown enclosed rooms)
+  M.skipZones = { of1: 1, sr: 1 };
+
+  // Equipment categories: default height (m), colour, Arabic name
+  M.cats = {
+    machine: { h: 2.0, c: '#b5482f', n: 'ماكينة' },
+    line: { h: 1.8, c: '#b5482f', n: 'خط إنتاج' },
+    booth: { h: 3.2, c: '#2f5d9b', n: 'كابينة / فرن' },
+    rack: { h: 2.5, c: '#6b6f76', n: 'أرفف تخزين' },
+    conveyor: { h: 1.0, c: '#3d8f8a', n: 'سير / طاولة طويلة' },
+    tank: { h: 1.5, c: '#7a5aa6', n: 'حوض / حامل' },
+    stock: { h: 1.0, c: '#c9a227', n: 'موضع خامات' },
+    bench: { h: 0.9, c: '#5e8fc4', n: 'طاولة عمل' }
+  };
+
+  // Equipment boxes [id,cat,x1,y1,x2,y2]
+  M.objects = [
+    ['B01', 'booth', 25.3, 32.5, 37.0, 38.4],
+    ['M01', 'machine', 28.0, 28.2, 31.9, 30.3, '6 Hg star'], ['M02', 'machine', 32.8, 28.2, 36.7, 30.3, '7 Harsle'],
+    ['M03', 'machine', 38.4, 33.7, 40.6, 37.0, '8 Door cutting machine'],
+    ['M06', 'machine', 43.5, 37.7, 45.9, 39.0], ['M07', 'machine', 46.4, 37.7, 48.8, 39.0],
+    ['M08', 'machine', 9.0, 3.4, 12.7, 5.9], ['M09', 'machine', 18.7, 3.4, 22.4, 5.9],
+    ['M10', 'machine', 30.6, 10.5, 32.8, 14.3], ['M11', 'machine', 30.6, 2.6, 32.8, 6.9],
+    ['R01', 'rack', 34.2, 2.2, 39.1, 8.7], ['R02', 'rack', 24.3, 17.4, 34.0, 19.0],
+    ['L01', 'line', 50.3, 35.0, 75.3, 37.6],
+    ['M12', 'machine', 51.2, 27.7, 64.7, 33.3, '9 Delta'],
+    ['C01', 'conveyor', 47.3, 24.1, 64.4, 25.4],
+    ['M13', 'machine', 71.4, 23.9, 81.4, 28.3],
+    ['M14', 'machine', 85.7, 28.9, 92.7, 33.6],
+    ['B02', 'booth', 118.1, 34.6, 124.2, 38.8, 'فرن B02'],
+    ['B03', 'booth', 127.9, 13.9, 133.1, 27.0, 'فرن B03'],
+    ['M15', 'machine', 126.6, 22.3, 127.9, 24.5], ['M16', 'machine', 133.1, 22.3, 134.4, 24.5],
+    ['M17', 'machine', 126.6, 14.5, 127.9, 16.8], ['M18', 'machine', 133.1, 14.5, 134.4, 16.8],
+    ['T01', 'tank', 113.5, 19.5, 114.4, 26.1], ['T02', 'tank', 116.1, 19.5, 117.0, 26.1],
+    ['T03', 'tank', 118.8, 19.5, 119.6, 26.1], ['T04', 'tank', 121.4, 19.5, 122.2, 26.1],
+    ['C02', 'conveyor', 101.0, 6.1, 129.0, 8.5],
+    ['M19', 'machine', 110.8, 5.7, 119.3, 8.9],
+    // machines added on the 17 Dec marked sheets (positions read from photos, sizes assumed)
+    ['N1', 'machine', 17.3, 29.3, 20.3, 31.3, '1 Harsle'], ['N2', 'machine', 17.3, 33.8, 20.3, 35.8, '2 Door bending machine'],
+    ['N3', 'machine', 18.0, 37.5, 20.0, 39.1, '3 Bending BST'], ['N4', 'machine', 20.0, 37.5, 22.0, 39.1, '4 Bending BST'],
+    ['N5', 'machine', 24.0, 28.8, 27.0, 30.8, '5 Press brake'], ['N6', 'machine', 0.4, 2.1, 7.5, 6.5, 'Hg star (الورشة)']
+  ];
+  // DWG linework of machines removed on the 17 Dec sheets (crossed out): hidden in the plan
+  // ovens / dust sources confirmed by Belal (17 Dec): keep cameras at least M.dustClear metres away
+  M.dustIds = ['B02', 'B03']; M.dustClear = 8;
+  M.hidePlan = [[38.4, 29.0, 40.6, 32.3], [38.4, 24.3, 40.6, 27.8]];
+  var stock = [[27.97, 3.19, 29.46, 5.5], [28.01, 11.01, 29.49, 13.32], [29.35, 25.32, 30.84, 27.62], [33.77, 25.09, 35.26, 27.62], [41.5, 24.31, 42.98, 26.85], [41.74, 29.2, 43.22, 31.74], [41.74, 33.89, 43.22, 36.43]];
+  stock.forEach(function (s, i) { M.objects.push(['S' + ('0' + (i + 1)).slice(-2), 'stock', s[0], s[1], s[2], s[3]]); });
+  var bx = [42.01, 49.31, 53.41, 60.72, 64.82], by = [3.73, 9.38, 15.04], n = 0;
+  var benches = [];
+  bx.forEach(function (x) { by.forEach(function (y) { benches.push([x, y]); }); });
+  [72.09, 76.19, 83.49, 87.59].forEach(function (x) { [9.38, 15.04].forEach(function (y) { benches.push([x, y]); }); });
+  [[72.32, 30.14], [76.84, 30.18], [81.53, 30.18], [77.53, 34.96], [81.48, 34.96], [85.24, 34.92], [89.19, 34.92],
+   [105.31, 28.74], [109.26, 28.74], [112.73, 28.74], [116.54, 28.74], [120.34, 28.74]].forEach(function (b) { benches.push(b); });
+  benches.forEach(function (b) { n++; M.objects.push(['W' + ('0' + n).slice(-2), 'bench', b[0], b[1], b[0] + 1.3, b[1] + 2.65]); });
+
+  // Steel frame / overhead track lines in the finishing area (drawn, not treated as obstacles)
+  M.frames = [
+    [123.9, 2.5, 123.9, 33.2], [126.8, 13.9, 126.8, 33.2], [123.9, 33.2, 133.1, 33.2], [123.9, 13.9, 127.9, 13.9],
+    [127.9, 2.5, 127.9, 13.9], [133.1, 2.5, 133.1, 14.8], [123.9, 2.5, 133.1, 2.5],
+    [111.8, 18.9, 126.8, 18.9], [111.8, 26.8, 126.8, 26.8], [111.8, 18.9, 111.8, 26.8], [114.8, 18.9, 114.8, 26.8],
+    [117.8, 18.9, 117.8, 26.8], [120.8, 18.9, 120.8, 26.8],
+    [104.4, 34.5, 118.1, 34.5], [104.4, 38.3, 118.1, 38.3], [104.4, 34.5, 104.4, 40.0]
+  ];
+
+  root.MODEL = M;
+  if (typeof module !== 'undefined') module.exports = M;
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -267,6 +267,47 @@ html,body{overscroll-behavior:none}
   main[data-view=rep]{grid-template-columns:minmax(0,1fr)}
   main[data-view=rep] .panel{display:none}
 }
+
+/* ---------- simulator: finder, status, compare, walk ---------- */
+.finder{margin:0 0 8px}
+.finder input[type=search]{width:100%;min-height:34px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:0 10px;color:var(--ink);font:inherit}
+.frow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.frow select{min-width:0;width:100%;height:32px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;padding:0 6px}
+.fcount{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.fcount button{border:0;background:none;color:var(--accent);font:inherit;cursor:pointer;padding:4px 0}
+.std{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:6px;vertical-align:1px}
+.stseg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:2px;border-radius:8px;background:var(--stage);margin:6px 0}
+.stseg button{border:0;background:transparent;border-radius:6px;min-height:30px;padding:0 2px;color:var(--muted);font:inherit;font-size:13px;white-space:nowrap;cursor:pointer}
+.stseg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(23,33,43,.14)}
+.stseg button[data-st=cable][aria-pressed="true"]{color:#a8700a}.stseg button[data-st=inst][aria-pressed="true"]{color:#0f8f8a}.stseg button[data-st=live][aria-pressed="true"]{color:var(--ok)}
+.facts{font-size:12.5px;color:var(--muted);margin:4px 0}
+#cmpbar{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);z-index:3;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;width:max-content;max-width:calc(100% - 32px);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px;box-shadow:0 4px 14px rgba(10,16,22,.14)}
+.chipx{border:1px solid var(--line);border-radius:999px;background:var(--stage);color:var(--ink);padding:2px 10px;min-height:28px;font:inherit;font-size:12.5px;cursor:pointer}
+.overlay .box.wide{max-width:860px}
+#cmpbody{overflow:auto;max-height:64vh}
+table.cmp{width:100%;border-collapse:collapse;font-size:14px}
+table.cmp th,table.cmp td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:start;vertical-align:top}
+table.cmp thead th{position:sticky;top:0;background:var(--surface)} table.cmp thead small{display:block;font-weight:400;color:var(--muted)}
+table.cmp tbody th{color:var(--muted);font-weight:500;white-space:nowrap}
+table.cmp tr.diff td{background:var(--accent-soft)}
+#walkbtn{gap:6px}
+#walkbtn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+#walkhud{position:absolute;top:64px;inset-inline-start:16px;z-index:3;width:240px;max-width:calc(100% - 32px);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;box-shadow:0 4px 14px rgba(10,16,22,.14)}
+#walkhud .wh{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+#walkseen ul{list-style:none;margin:4px 0;padding:0} #walkseen li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 0}
+#walkseen .okc{color:var(--ok)} #walkseen .badc{color:var(--bad)} #walkseen small{color:var(--muted)}
+.lv{font-style:normal;font-size:11.5px;border-radius:999px;padding:0 8px;background:var(--stage);color:var(--muted);white-space:nowrap}
+.lv3,.lv4{background:var(--accent-soft);color:var(--accent)}
+.stage #walkhud #walkmap{position:static;inset:auto;display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px;margin-top:6px;touch-action:auto}
+#joy{position:absolute;right:16px;bottom:52px;z-index:3;width:104px;height:104px;border-radius:50%;background:color-mix(in srgb,var(--surface) 70%,transparent);border:1px solid var(--line);touch-action:none}
+#joyk{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:var(--accent);opacity:.85}
+#tip3{position:absolute;z-index:4;pointer-events:none;background:var(--ink);color:var(--surface);border-radius:6px;padding:3px 8px;font-size:12.5px;white-space:nowrap}
+@media (max-width:860px){
+  #walkbtn span{display:none} #walkbtn{padding:0;width:38px;min-height:38px}
+  #walkhud{top:58px;width:190px;font-size:12px;padding:6px 8px} .stage #walkhud #walkmap{display:none}
+  #cmpbar{bottom:44px}
+}
+@media (orientation:landscape) and (max-height:520px){#walkhud{top:52px}#joy{bottom:44px;width:92px;height:92px}}
 </style>
 </head>
 <body>
@@ -292,7 +333,7 @@ html,body{overscroll-behavior:none}
     <div class="stats" aria-live="polite">
       <div class="stat"><b id="k-cams">–</b><span>كاميرا</span></div>
       <div class="stat ok"><b id="k-cov">–</b><span>مغطى</span></div>
-      <div class="stat bad"><b id="k-unc">–</b><span>م² غير مغطى</span></div>
+      <div class="stat"><b id="k-inst">–</b><span>مركّبة</span></div>
       <span id="k-two" hidden></span>
     </div>
     <button type="button" class="alert" id="k-dust-box" title="اختيار الكاميرا"><span id="k-dust" class="num">0</span> كاميرا أقرب من المسافة الآمنة للفرن<span id="k-dust-pts"></span></button>
@@ -308,6 +349,15 @@ html,body{overscroll-behavior:none}
         <button class="btn primary" id="exportchg">نسخ تعديلاتي لإرسالها</button>
       </div>
       <div class="secthead"><h2>قائمة الكاميرات</h2><button class="btn primary" id="add" aria-pressed="false">+ إضافة كاميرا</button></div>
+      <div class="finder" id="finder">
+        <input type="search" id="f-q" placeholder="ابحث برقم النقطة أو المكان" aria-label="بحث في الكاميرات" autocomplete="off">
+        <div class="frow">
+          <select id="f-zone" aria-label="المنطقة"><option value="">كل المناطق</option></select>
+          <select id="f-st" aria-label="الحالة"><option value="">كل الحالات</option><option value="plan">مخطط</option><option value="cable">تم التمديد</option><option value="inst">مركّبة</option><option value="live">تعمل</option><option value="warn">عليها تحذير</option></select>
+          <select id="f-cab" aria-label="الكبينة"><option value="">كل الكبائن</option></select>
+        </div>
+        <p class="fcount" id="f-count" hidden></p>
+      </div>
       <p class="tip" id="camtip">اختر كاميرا من القائمة أو من رقمها في المخطط لتعديلها.</p>
       <div id="camlist"><div id="cl-a"></div><div id="editor"></div><div id="cl-b"></div></div>
     </div>
@@ -376,11 +426,16 @@ html,body{overscroll-behavior:none}
         <button id="o-off" aria-pressed="false">بدون</button>
       </div>
       <select id="zonejump" aria-label="اذهب إلى منطقة"><option value="">اذهب إلى منطقة…</option></select>
+      <button class="btn" id="walkbtn" aria-pressed="false" title="جولة مشي داخل المصنع" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4.5" r="2"/><path d="M10 21l2-6-3-3 1-5 4 2 3 2"/><path d="M12 15l4 6"/><path d="M10 7l-3 2-1 3"/></svg><span>جولة مشي</span></button>
       <button class="ibtn" id="fit" title="ملء الشاشة بالمخطط" aria-label="ملء الشاشة بالمخطط"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
     </div>
     <canvas id="c2d" aria-label="مخطط المصنع وتغطية الكاميرات"></canvas>
     <div id="three" hidden></div>
     <div id="pov" hidden><span id="povlabel" class="num"></span><button class="btn" id="povexit">خروج من منظور الكاميرا</button></div>
+    <div id="walkhud" hidden><div class="wh"><b>جولة مشي</b><button class="btn" id="walkexit">خروج</button></div><div id="walkseen" aria-live="polite"></div><canvas id="walkmap" width="440" height="130" aria-hidden="true"></canvas></div>
+    <div id="joy" hidden aria-hidden="true"><i id="joyk"></i></div>
+    <div id="tip3" hidden></div>
+    <div id="cmpbar" hidden></div>
     <div class="legend" id="legend"></div>
     <div class="hint" id="hint"></div>
     <div id="report" hidden></div>
@@ -397,10 +452,19 @@ html,body{overscroll-behavior:none}
       <li><b>غيّر اتجاهها:</b> اسحب الدائرة البيضاء الصغيرة أمام الكاميرا المختارة.</li>
       <li><b>اقرأ الألوان:</b> الأحمر مكان لا تراه أي كاميرا، والأزرق ما تراه الكاميرا المختارة. الدائرة الحمراء المنقّطة حول الفرن ممنوع التركيب داخلها.</li>
       <li><b>أضف أو احذف:</b> الإضافة فقط من زر «+ إضافة كاميرا» ثم النقر مكانها، والحذف من بطاقة الكاميرا.</li>
+      <li><b>ابحث وقارن وتابع التركيب:</b> خانة البحث تصفّي الكاميرات بالمنطقة والحالة والكبينة. في بطاقة الكاميرا حدّد حالة تركيبها، و«أضف للمقارنة» يضع حتى أربع كاميرات جنبًا إلى جنب.</li>
+      <li><b>جولة مشي:</b> في العرض ثلاثي الأبعاد اضغط «جولة مشي» لتتجول داخل المصنع وترى في كل موضع أي الكاميرات تراك وبأي وضوح.</li>
       <li id="help-save"><b>الحفظ تلقائي</b> ويظهر للجميع. زر «تراجع» يلغي آخر تعديل.</li>
     </ol>
     <div class="field"><label for="myname">اسمك</label><input type="text" id="myname" class="wide" placeholder="يظهر بجانب تعديلاتك" autocomplete="name"></div>
     <div class="row" style="justify-content:flex-end"><button class="btn primary" id="helpok">ابدأ</button></div>
+  </div>
+</div>
+<div class="overlay" id="cmpdlg" hidden role="dialog" aria-modal="true" aria-labelledby="cmp-h">
+  <div class="box wide">
+    <h2 id="cmp-h">مقارنة الكاميرات</h2>
+    <div id="cmpbody"></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn" id="cmpclose">إغلاق</button></div>
   </div>
 </div>
 <div class="toast2" id="toast2" hidden></div>
@@ -423,6 +487,22 @@ function modelObjects(){return M.objects.map(function(o){return {id:o[0],cat:o[1
 function dustDist(x,y){var m=1e9;S.objects.forEach(function(o){if(!o.dust)return;var x1=Math.min(o.x1,o.x2),x2=Math.max(o.x1,o.x2),y1=Math.min(o.y1,o.y2),y2=Math.max(o.y1,o.y2),dx=Math.max(x1-x,0,x-x2),dy=Math.max(y1-y,0,y-y2);m=Math.min(m,Math.hypot(dx,dy));});return m;}
 function camWarn(c){return dustDist(c.x,c.y)<S.dustClear;}
 var GLASS='#5aa9d6';
+/* ---------- simulator: install status, finder, compare (18 Dec 2026, Belal: «اريد ان يكون برنامج محاكي») ---------- */
+var STN={plan:'مخطط',cable:'تم التمديد',inst:'مركّبة',live:'تعمل'},STK=['plan','cable','inst','live'],STC={cable:'#c98a12',inst:'#0f8f8a',live:'#16845b'},STC3={cable:0xc98a12,inst:0x0f8f8a,live:0x16845b};
+var F={q:'',zone:'',st:'',cab:''},CMP=[];
+function finderOn(){return !!(F.q||F.zone||F.st||F.cab!=='');}
+function camCab(c){if(!NPLAN)return -1;for(var i=0;i<NPLAN.per.length;i++)if(NPLAN.per[i].cams.indexOf(c.id)>=0)return i;return -1;}
+function camRun(c){var i=camCab(c);if(i<0)return null;var p=NPLAN.per[i];return p.runs[p.cams.indexOf(c.id)];}
+function camZone(c){var z=E.zoneAt(c.x,c.y);return z>=0?M.zones[z]:null;}
+function camLabel(c){return c.pt?'نقطة '+c.pt+' · '+dirName(c):c.id;}
+function camMatch(c){
+  if(F.zone){var z=camZone(c);if(F.zone==='ext'?!c.ext:(c.ext||!z||z[0]!==F.zone))return false;}
+  if(F.st){if(F.st==='warn'){if(!(camWarn(c)||overCeil(c)))return false;}else if((c.st||'plan')!==F.st)return false;}
+  if(F.cab!==''&&camCab(c)!==+F.cab)return false;
+  if(F.q){var q=F.q.trim().toLowerCase();if(!q)return true;
+    if(/^\d+$/.test(q))return c.pt?c.pt===+q:+c.id.replace('CAM-','')===+q;
+    return ((c.role||'')+' '+c.id+' '+dirName(c)).toLowerCase().indexOf(q)>=0;}
+  return true;}
 function wallsNow(){return M.walls.filter(function(w){return w[4]!=='n'||S.newWalls;});}
 function objById(id){for(var i=0;i<S.objects.length;i++)if(S.objects[i].id===id)return S.objects[i];return null;}
 function objH(o){return (o.h!=null&&o.h!=='')?+o.h:S.heights[o.cat];}
@@ -463,7 +543,7 @@ function camArea(c){var m=masks[c.id]&&masks[c.id].m,a=0;if(!m)return 0;for(var 
 function updateKpis(){
   $('k-cams').textContent=S.cams.length;
   $('k-cov').textContent=fmt(res.cov/res.total*100,1)+'%';
-  $('k-unc').textContent=fmt(res.total-res.cov,0);
+  $('k-inst').textContent=S.cams.filter(function(c){return c.st==='inst'||c.st==='live';}).length+'/'+S.cams.length;
   $('k-two').textContent=fmt(res.cov2/res.total*100,1)+'%';
   var near=S.cams.filter(camWarn),nd=near.length;$('k-dust').textContent=nd;$('k-dust-box').className='alert'+(nd?' on':'');
   $('k-dust-pts').textContent=nd?' · '+near.map(function(c){return c.pt?'النقطة '+c.pt:c.id;}).filter(function(v,i,a){return a.indexOf(v)===i;}).join('، '):'';
@@ -595,12 +675,13 @@ function draw(){
     var L=E.LENS[c.lens],r=camReach(c)*V.s,a=-c.yaw*Math.PI/180,cx=X(c.x),cy=Y(c.y);ctx.beginPath();
     if(c.lens==='fish')ctx.arc(cx,cy,r,0,Math.PI*2);else{var hf=L.hf/2*Math.PI/180;ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,a-hf,a+hf);ctx.closePath();}
     ctx.fillStyle=sel?'rgba(11,98,168,.12)':'rgba(11,98,168,.04)';ctx.fill();ctx.strokeStyle=sel?acc:'rgba(11,98,168,.3)';ctx.lineWidth=sel?1.5:0.8;ctx.stroke();});
-  groups.forEach(function(g){var P={x:g[0].x,y:g[0].y,label:g[0].pt?String(g[0].pt):g[0].id.replace('CAM-',''),cams:g},cx=X(P.x),cy=Y(P.y),hasSel=P.cams.indexOf(selc)>=0,R=hasSel?11:9.5;
-    P.cams.forEach(function(c){if(c.lens==='fish')return;var a=-c.yaw*Math.PI/180,sel=c===selc;ctx.beginPath();ctx.moveTo(cx+Math.cos(a)*(R-1),cy+Math.sin(a)*(R-1));ctx.lineTo(cx+Math.cos(a)*(R+(sel?12:7)),cy+Math.sin(a)*(R+(sel?12:7)));ctx.strokeStyle=sel?acc:ink;ctx.lineWidth=sel?3:2.2;ctx.lineCap='round';ctx.stroke();});
+  var fon2=finderOn();
+  groups.forEach(function(g){var P={x:g[0].x,y:g[0].y,label:g[0].pt?String(g[0].pt):g[0].id.replace('CAM-',''),cams:g},cx=X(P.x),cy=Y(P.y),hasSel=P.cams.indexOf(selc)>=0,R=hasSel?11:9.5;ctx.globalAlpha=fon2&&!hasSel&&!g.some(camMatch)?0.2:1;
+    P.cams.forEach(function(c){if(c.lens==='fish')return;var a=-c.yaw*Math.PI/180,sel=c===selc;ctx.beginPath();ctx.moveTo(cx+Math.cos(a)*(R-1),cy+Math.sin(a)*(R-1));ctx.lineTo(cx+Math.cos(a)*(R+(sel?12:7)),cy+Math.sin(a)*(R+(sel?12:7)));ctx.strokeStyle=sel?acc:(STC[c.st]||ink);ctx.lineWidth=sel?3:2.2;ctx.lineCap='round';ctx.stroke();});
     var warn=P.cams.some(camWarn),chg=S.scen==='current'&&P.cams.some(function(c){return c.u&&isChanged(c,'cams');}),ext=P.cams.some(function(c){return c.ext;});
     ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.fillStyle=hasSel?acc:surf;ctx.fill();
     ctx.lineWidth=2;ctx.strokeStyle=warn?css('--bad'):chg?css('--warn'):hasSel?acc:ink;if(ext)ctx.setLineDash([3,2]);ctx.stroke();ctx.setLineDash([]);
-    if(S.layers.lab||hasSel){ctx.fillStyle=hasSel?'#fff':ink;ctx.font='600 '+(P.label.length>2?9:10.5)+'px '+css('--f-num');ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(P.label,cx,cy+0.5);}});
+    if(S.layers.lab||hasSel){ctx.fillStyle=hasSel?'#fff':ink;ctx.font='600 '+(P.label.length>2?9:10.5)+'px '+css('--f-num');ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(P.label,cx,cy+0.5);}});ctx.globalAlpha=1;
   if(selc&&selc.lens!=='fish'){var a2=-selc.yaw*Math.PI/180,cx2=X(selc.x),cy2=Y(selc.y),hx=cx2+Math.cos(a2)*56,hy=cy2+Math.sin(a2)*56;
     ctx.beginPath();ctx.moveTo(cx2+Math.cos(a2)*24,cy2+Math.sin(a2)*24);ctx.lineTo(hx,hy);ctx.strokeStyle=acc;ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.stroke();ctx.setLineDash([]);
     ctx.beginPath();ctx.arc(hx,hy,7,0,Math.PI*2);ctx.fillStyle=surf;ctx.fill();ctx.strokeStyle=acc;ctx.lineWidth=2;ctx.stroke();}
@@ -690,34 +771,62 @@ function camMeta(c){var z=E.zoneAt(c.x,c.y),skip=z>=0&&M.skipZones[M.zones[z][0]
 function camNotes(c){return (camWarn(c)?'<span class="w">قريبة من الفرن '+fmt(dustDist(c.x,c.y),1)+' م</span>':'')+(overCeil(c)?'<span class="w">أعلى من سقف الغرفة '+fmt(ceilOf(c),1)+' م</span>':'')+(c.u&&S.scen==='current'&&isChanged(c,'cams')?'<span class="w chg">عدّلها '+esc(c.by||'—')+'</span>':'');}
 function renderCamList(){
   var A='',B='',hit=false;function put(x){if(hit)B+=x;else A+=x;}
-  pointGroups(S.cams).forEach(function(g){var c0=g[0],rp=roleParts(c0),bad=g.some(camWarn),chg=S.scen==='current'&&g.some(function(c){return c.u&&isChanged(c,'cams');});
-    if(!c0.pt){var c=c0;put('<button class="camrow flat'+(bad?' bad':'')+(chg?' chg':'')+'" data-id="'+c.id+'" title="'+c.id+'"'+(c.id===S.sel?' aria-current="true"':'')+'><span class="badge">'+esc(c.id.replace('CAM-',''))+'</span><span class="dir">'+esc(rp.place)+camNotes(c)+'</span>'+camMeta(c)+'</button>');if(c.id===S.sel)hit=true;return;}
+  var fon=finderOn(),shown=0;finderCabs();
+  pointGroups(S.cams).forEach(function(g0){var g=fon?g0.filter(camMatch):g0;if(!g.length)return;shown+=g.length;var c0=g0[0],rp=roleParts(c0),bad=g.some(camWarn),chg=S.scen==='current'&&g.some(function(c){return c.u&&isChanged(c,'cams');});
+    if(!c0.pt){var c=c0;put('<button class="camrow flat'+(bad?' bad':'')+(chg?' chg':'')+'" data-id="'+c.id+'" title="'+c.id+'"'+(c.id===S.sel?' aria-current="true"':'')+'><span class="badge">'+esc(c.id.replace('CAM-',''))+'</span><span class="dir">'+stDot(c)+esc(rp.place)+camNotes(c)+'</span>'+camMeta(c)+'</button>');if(c.id===S.sel)hit=true;return;}
     put('<div class="pthead'+(bad?' bad':'')+(chg?' chg':'')+'"><span class="badge">'+c0.pt+'</span><span class="t">'+esc(rp.place)+'</span><small>'+g.length+' كاميرا</small></div>');
-    g.forEach(function(c){put('<button class="camrow" data-id="'+c.id+'" title="'+c.id+'"'+(c.id===S.sel?' aria-current="true"':'')+'><span class="dir">'+esc(dirName(c))+camNotes(c)+'</span>'+camMeta(c)+'</button>');if(c.id===S.sel)hit=true;});});
+    g.forEach(function(c){put('<button class="camrow" data-id="'+c.id+'" title="'+c.id+'"'+(c.id===S.sel?' aria-current="true"':'')+'><span class="dir">'+stDot(c)+esc(dirName(c))+camNotes(c)+'</span>'+camMeta(c)+'</button>');if(c.id===S.sel)hit=true;});});
+  var fc=$('f-count');fc.hidden=!fon;if(fon)fc.innerHTML='<span>'+shown+' من '+S.cams.length+' كاميرا</span><button type="button" id="f-clear">مسح البحث</button>';
   $('cl-a').innerHTML=A;$('cl-b').innerHTML=B;$('camtip').hidden=!!S.sel||S.adding;
 }
+function stDot(c){return c.st&&STC[c.st]?'<i class="std" style="background:'+STC[c.st]+'" title="'+STN[c.st]+'"></i>':'';}
+function finderCabs(){var el=$('f-cab'),n=NPLAN?NPLAN.per.length:0;if(el.options.length===n+1)return;var keep=el.value,h='<option value="">كل الكبائن</option>';for(var i=0;i<n;i++)h+='<option value="'+i+'">الكبينة R'+(i+1)+'</option>';el.innerHTML=h;el.value=keep<n?keep:'';F.cab=el.value;}
+function finderChanged(){F.q=$('f-q').value;F.zone=$('f-zone').value;F.st=$('f-st').value;F.cab=$('f-cab').value;renderCamList();draw();if(T3.ready){T3.syncCams();T3.render();}}
+$('finder').addEventListener('input',finderChanged);
+$('f-count').addEventListener('click',function(e){if(e.target.id!=='f-clear')return;$('f-q').value='';$('f-zone').value='';$('f-st').value='';$('f-cab').value='';finderChanged();});
+function cmpToggle(id){var i=CMP.indexOf(id);if(i>=0)CMP.splice(i,1);else{if(CMP.length>=4){toast2('المقارنة تتسع لأربع كاميرات');return;}CMP.push(id);}cmpRender();}
+function cmpRender(){CMP=CMP.filter(function(id){return !!camById(id);});var b=$('cmpbar');b.hidden=!CMP.length||S.view==='rep';if(!CMP.length){$('cmpdlg').hidden=true;return;}
+  b.innerHTML='<span>للمقارنة</span>'+CMP.map(function(id){return '<button type="button" class="chipx" data-id="'+id+'" title="إزالة من المقارنة">'+esc(camLabel(camById(id)))+' ×</button>';}).join('')+'<button type="button" class="btn primary" id="cmpgo"'+(CMP.length<2?' disabled':'')+'>قارن</button>';}
+function cmpOpen(){var cs=CMP.map(camById).filter(Boolean);if(cs.length<2)return;
+  var rows=[['المكان',function(c){return esc(roleParts(c).place);}],['المنطقة',function(c){var z=camZone(c);return c.ext?'خارجي':z?esc(z[1]):'—';}],['العدسة',function(c){return E.LENS[c.lens].n;}],
+    ['زاوية الرؤية',function(c){var L=E.LENS[c.lens];return c.lens==='fish'?'360°':L.hf+'° × '+L.vf+'°';}],['الارتفاع',function(c){return fmt(c.h,1)+' م';}],['الميل للأسفل',function(c){return c.tilt+'°';}],
+    ['المساحة المغطاة',function(c){return c.ext?'—':fmt(camArea(c))+' م²';}],['الكبينة',function(c){var i=camCab(c);return i>=0?'R'+(i+1):'—';}],['طول الكابل',function(c){var r=camRun(c);return r==null?'—':fmt(r)+' م';}],
+    ['حالة التركيب',function(c){return STN[c.st||'plan'];}],['ملاحظات',function(c){return [camWarn(c)?'قريبة من الفرن':'',overCeil(c)?'أعلى من سقف الغرفة':''].filter(Boolean).join('، ')||'—';}]];
+  var h='<table class="cmp"><thead><tr><th></th>'+cs.map(function(c){return '<th>'+esc(camLabel(c))+'<small class="num">'+c.id+'</small></th>';}).join('')+'</tr></thead><tbody>';
+  rows.forEach(function(r){var vals=cs.map(r[1]),same=vals.every(function(v){return v===vals[0];});h+='<tr'+(same?'':' class="diff"')+'><th>'+r[0]+'</th>'+vals.map(function(v){return '<td>'+v+'</td>';}).join('')+'</tr>';});
+  $('cmpbody').innerHTML=h+'</tbody></table>';$('cmpdlg').hidden=false;$('cmpclose').focus();}
+$('cmpbar').addEventListener('click',function(e){var x=e.target.closest('.chipx');if(x){cmpToggle(x.dataset.id);if(S.sel)renderEditor();return;}if(e.target.id==='cmpgo')cmpOpen();});
+$('cmpclose').addEventListener('click',function(){$('cmpdlg').hidden=true;});
+$('cmpdlg').addEventListener('keydown',function(e){if(e.key==='Escape')$('cmpdlg').hidden=true;});
+$('cmpdlg').addEventListener('click',function(e){if(e.target===this)this.hidden=true;});
 function esc(s){return String(s).replace(/[&<>"]/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m];});}
-$('camlist').addEventListener('click',function(e){if(e.target.closest('#editor'))return;var b=e.target.closest('.camrow');if(!b)return;if(b.dataset.id===S.sel){select(null);return;}select(b.dataset.id);var c=camById(b.dataset.id);if(S.view==='2d'&&c&&(X(c.x)<40||X(c.x)>V.w-40||Y(c.y)<60||Y(c.y)>V.h-40)){V.ox+=V.w/2-X(c.x);V.oy+=V.h/2-Y(c.y);draw();}});
+$('camlist').addEventListener('click',function(e){if(e.target.closest('#editor'))return;var b=e.target.closest('.camrow');if(!b)return;if(b.dataset.id===S.sel){select(null);return;}select(b.dataset.id);var c=camById(b.dataset.id);if(S.view==='2d'&&c&&(X(c.x)<40||X(c.x)>V.w-40||Y(c.y)<60||Y(c.y)>V.h-40)){V.ox+=V.w/2-X(c.x);V.oy+=V.h/2-Y(c.y);draw();}
+  if(S.view==='3d'&&T3.ready&&c&&!T3.povId&&!T3.walk)T3.flyTo(c.x,c.y);});
 function fld(id,lab,min,max,step,val){return '<div class="field"><label for="'+id+'">'+lab+'</label><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"><output id="'+id+'-o" class="num">'+val+'</output></div>';}
 function renderEditor(){
   var c=S.sel&&camById(S.sel),ed=$('editor');
   if(!c){ed.innerHTML='';return;}
   var opts='';for(var k in E.LENS)opts+='<option value="'+k+'"'+(k===c.lens?' selected':'')+'>'+E.LENS[k].n+(k==='fish'?' (سقفية)':' · '+E.LENS[k].hf+'°')+'</option>';
   ed.innerHTML='<div class="edhead"><b class="num">'+c.id+'</b><span>'+(c.pt?'نقطة '+c.pt+' · ':'')+'المحور <span class="num">'+E.gridRef(c.x,c.y)+'</span></span></div>'+
+   '<div class="stseg" role="group" aria-label="حالة التركيب">'+STK.map(function(k){return '<button type="button" data-st="'+k+'" aria-pressed="'+((c.st||'plan')===k)+'">'+STN[k]+'</button>';}).join('')+'</div><p class="facts" id="e-facts"></p>'+
    '<div class="field"><label for="e-place">المكان</label><input type="text" id="e-place" class="wide" value="'+esc(c.pt?roleParts(c).place:(c.role||''))+'"></div>'+
    '<div class="field"><label for="e-lens">العدسة</label><select id="e-lens" class="wide">'+opts+'</select></div>'+
    fld('e-yaw','الاتجاه (°)',0,359,1,c.yaw)+fld('e-h','ارتفاع التركيب (م)',2,9,0.1,c.h)+fld('e-tilt','الميل للأسفل (°)',0,90,1,c.tilt)+fld('e-range','أقصى مدى (م)',5,60,1,c.range)+
    '<div class="field xy"><label for="e-x">الموقع X / Y (م)</label><input type="number" id="e-x" step="0.1" value="'+c.x+'"><input type="number" id="e-y" step="0.1" value="'+c.y+'"></div>'+
    '<p class="num" id="e-info" style="font-size:12.5px;color:var(--muted);margin:6px 0"></p>'+changeLine(c,'cams')+
-   '<div class="row"><button class="btn primary" id="e-pov">معاينة من مكان الكاميرا</button><button class="btn danger" id="e-del">حذف الكاميرا</button></div>';
+   '<div class="row"><button class="btn primary" id="e-pov">معاينة من مكان الكاميرا</button><button class="btn" id="e-cmp">'+(CMP.indexOf(c.id)>=0?'إزالة من المقارنة':'أضف للمقارنة')+'</button><button class="btn danger" id="e-del">حذف الكاميرا</button></div>';
   renderEditorValues();
 }
 function renderEditorValues(){
   var c=S.sel&&camById(S.sel);if(!c||!$('e-info'))return;
   ['h','yaw','tilt','range'].forEach(function(k){var el=$('e-'+k);if(el&&document.activeElement!==el){el.value=c[k];}$('e-'+k+'-o').textContent=c[k];});
   if(document.activeElement!==$('e-x'))$('e-x').value=c.x;if(document.activeElement!==$('e-y'))$('e-y').value=c.y;
+  var fz=camZone(c),fi=camCab(c),fr=camRun(c);$('e-facts').textContent=(c.ext?'خارجي':fz?fz[1]:'خارج المناطق')+(fi>=0?' · الكبينة R'+(fi+1)+' · كابل '+fmt(fr)+' م':'');
   $('e-info').textContent='المحور '+E.gridRef(c.x,c.y)+' · تغطي '+fmt(camArea(c))+' م² عند المعيار الحالي'+(camWarn(c)?' · تحذير: تبعد '+fmt(dustDist(c.x,c.y),1)+' م فقط عن الفرن (الحد '+S.dustClear+' م)':'')+(overCeil(c)?' · تحذير: الارتفاع أعلى من سقف الغرفة ('+fmt(ceilOf(c),1)+' م)':(ceilOf(c)!=null?' · داخل غرفة سقفها '+fmt(ceilOf(c),1)+' م':''));$('e-info').style.color=camWarn(c)||overCeil(c)?'var(--bad)':'';
 }
+$('editor').addEventListener('click',function(e){var c=S.sel&&camById(S.sel);if(!c)return;var b=e.target.closest('[data-st]');
+  if(b){var k=b.dataset.st;if((c.st||'plan')===k)return;if(k==='plan')delete c.st;else c.st=k;commitCams([c]);renderCamList();renderEditor();updateKpis();draw();if(T3.ready){T3.syncCams();T3.render();}return;}
+  if(e.target.id==='e-cmp'){cmpToggle(c.id);renderEditor();}});
 $('editor').addEventListener('input',function(e){
   var c=S.sel&&camById(S.sel);if(!c)return;var id=e.target.id;
   if(id==='e-place'){var pl=e.target.value.replace(/·/g,'-').trim();if(c.pt)c.role='نقطة '+c.pt+' · '+(pl||'—')+' · '+dirName(c);else c.role=pl;commitCams([c]);return;}
@@ -745,6 +854,7 @@ $('reset').addEventListener('click',function(){
   else{S.cams=clone(DEFAULTS.proposal);STORE.proposal=S.cams;save();renderEditor();recompute();if(T3.ready){T3.syncCams();T3.render();}}});
 var COARSE=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
 function setHint(){var h=$('hint');if(S.view==='rep'){h.hidden=true;return;}h.hidden=false;
+  if(T3.walk){h.textContent=COARSE?'العصا للمشي والدوران · اسحب للنظر':'W A S D أو الأسهم للمشي · اسحب للنظر · Shift للسرعة · Esc للخروج';return;}
   if(COARSE&&!S.adding&&!S.addingObj&&!S.netEdit){h.textContent=S.view==='2d'?(S.editObj&&S.tab==='obj'?'اختر ماكينة ثم اسحبها · اسحب الفراغ للتحريك':'اسحب بإصبع للتحريك · بإصبعين للتكبير · انقر مرتين للملاءمة'):(T3.povId?'اسحب للنظر داخل مجال الرؤية · بإصبعين للتقريب · انقر مرتين للرجوع':'اسحب للدوران · بإصبعين للتكبير والإزاحة · انقر كاميرا لاختيارها');return;}
   h.textContent=S.adding?'انقر على المخطط في مكان الكاميرا الجديدة':S.addingObj?'انقر على المخطط لوضع الماكينة الجديدة (3×2 م)، ثم عدّل مقاسها':S.netEdit?'اسحب مربعات الكبائن R أو مربع الداتا روم DR لتغيير أماكنها':(S.view==='2d'?(S.editObj&&S.tab==='obj'?'اختر ماكينة ثم اسحبها · الزر الأوسط أو Shift للتحريك':'الزر الأوسط أو Shift للتحريك · العجلة للتكبير'):(T3.povId?'اسحب للنظر داخل مجال رؤية الكاميرا · العجلة للتقريب':'اسحب للدوران · Shift+سحب أو الزر الأيمن للإزاحة · العجلة للتكبير · انقر كاميرا لاختيارها'));
 }
@@ -907,16 +1017,23 @@ var T3={ready:false,povId:null};
     M.doors.forEach(function(d){var x1=Math.min(d[0],d[2]),x2=Math.max(d[0],d[2]),y1=Math.min(d[1],d[3]),y2=Math.max(d[1],d[3]);if(x1===x2){x1-=0.2;x2+=0.2;}else{y1-=0.2;y2+=0.2;}
       gObj.add(box(x1,y1,x2,y2,0,d[4]==='gate'?4.5:2.2,d[4]==='gate'?0x0b62a8:0x16845b,0.35));});
   };
-  function label(txt,sel,long){var c=document.createElement('canvas'),wide=!!long;c.width=wide?320:128;c.height=48;var g=c.getContext('2d');g.fillStyle=sel?'#0b62a8':(wide?'#b5482f':'#17212b');g.fillRect(0,0,c.width,48);g.fillStyle='#fff';g.font='500 '+(wide?24:26)+'px monospace';g.textAlign='center';g.textBaseline='middle';g.fillText(wide?long:txt,c.width/2,25);
-    var s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(wide?6.5:2.6,1,1);return s;}
+  function label(txt,sel,long){var c=document.createElement('canvas'),wide=!!long;c.width=wide?320:128;c.height=48;var g=c.getContext('2d');g.fillStyle=sel?'#0b62a8':(wide?'#b5482f':'#17212b');g.fillRect(0,0,c.width,48);g.fillStyle='#fff';g.font='600 '+(wide?24:27)+'px "Times New Roman",Times,serif';g.textAlign='center';g.textBaseline='middle';g.fillText(wide?long:txt,c.width/2,25);
+    var s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.userData.ar=wide?6.5:2.6;s.scale.set(s.userData.ar,1,1);LBL.push(s);return s;}
+  var LBL=[];
+  function sizeLabels(){var kf=2*Math.tan(camera.fov*Math.PI/360),keep=[];for(var i=0;i<LBL.length;i++){var sp=LBL[i];if(!sp.parent)continue;keep.push(sp);var hh=Math.max(0.4,Math.min(1.3,camera.position.distanceTo(sp.position)*0.027*kf));sp.scale.set(sp.userData.ar*hh,hh,1);}LBL=keep;}
   function dirOf(c){var y=c.yaw*Math.PI/180,t=c.tilt*Math.PI/180;return {f:[Math.cos(t)*Math.cos(y),Math.cos(t)*Math.sin(y),-Math.sin(t)],r:[Math.sin(y),-Math.cos(y),0],u:[Math.sin(t)*Math.cos(y),Math.sin(t)*Math.sin(y),Math.cos(t)]};}
   T3.syncCams=function(){
     if(S.view!=='3d'){T3.dirtyCams=true;return;}T3.dirtyCams=false;clearGroup(gCam);pick=[];
     S.cams.forEach(function(c){
-      if(T3.povId===c.id)return;var sel=c.id===S.sel,col=sel?0x0b62a8:0x17212b;
-      var body=new THREE.Mesh(new THREE.SphereGeometry(0.32,16,12),new THREE.MeshLambertMaterial({color:col}));body.position.copy(W3(c.x,c.y,c.h));body.userData.id=c.id;gCam.add(body);pick.push(body);
+      if(T3.povId===c.id)return;var sel=c.id===S.sel,dim=!sel&&finderOn()&&!camMatch(c),col=sel?0x0b62a8:(STC3[c.st]||0x17212b);
+      var bm=new THREE.MeshLambertMaterial({color:col,transparent:dim,opacity:dim?0.22:1}),body;
+      if(c.lens==='fish'){body=new THREE.Mesh(new THREE.SphereGeometry(0.36,16,10,0,Math.PI*2,Math.PI/2,Math.PI/2),bm);body.position.copy(W3(c.x,c.y,c.h));}
+      else{body=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.34,0.66),bm);var lens=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.17,0.2,14),new THREE.MeshLambertMaterial({color:0x0c1116,transparent:dim,opacity:dim?0.22:1}));lens.rotation.x=Math.PI/2;lens.position.z=0.42;body.add(lens);
+        var d0=dirOf(c);body.position.copy(W3(c.x,c.y,c.h));body.lookAt(W3(c.x+d0.f[0],c.y+d0.f[1],c.h+d0.f[2]));}
+      if(sel)body.scale.setScalar(1.35);gCam.add(body);
+      var hs=new THREE.Mesh(new THREE.SphereGeometry(0.8,8,6),new THREE.MeshBasicMaterial({visible:false}));hs.position.copy(W3(c.x,c.y,c.h));hs.userData.id=c.id;gCam.add(hs);pick.push(hs);
       var pole=[W3(c.x,c.y,c.h),c.mount==='pendant'?W3(c.x,c.y,S.wallH):W3(c.x,c.y,0)];
-      gCam.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pole),new THREE.LineBasicMaterial({color:col,transparent:true,opacity:0.5})));
+      gCam.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pole),new THREE.LineBasicMaterial({color:col,transparent:true,opacity:dim?0.15:0.5})));if(dim)return;
       if(S.layers.lab&&!T3.povId){var lb=label(c.pt?String(c.pt):c.id.replace('CAM-',''),sel);lb.position.copy(W3(c.x,c.y,c.h+1.3));gCam.add(lb);}
       if(c.lens==='fish'||!(S.layers.fov||sel)||T3.povId)return;
       var L=E.LENS[c.lens],d=dirOf(c),len=sel?Math.min(c.range,camReach(c)):Math.min(9,camReach(c)),th=Math.tan(L.hf/2*Math.PI/180),tv=Math.tan(L.vf/2*Math.PI/180),cor=[];
@@ -935,6 +1052,8 @@ var T3={ready:false,povId:null};
   T3.resize=function(){var r=$('stage').getBoundingClientRect();renderer.setSize(r.width,r.height,false);T3.render();};
   function place(){
     var r=$('stage').getBoundingClientRect(),w=r.width,h=r.height;renderer.setScissorTest(false);renderer.setViewport(0,0,w,h);
+    if(T3.walk){var wk=T3.walk,cpt=Math.cos(wk.pitch);camera.fov=70;camera.aspect=w/h;camera.up.set(0,1,0);camera.near=0.15;camera.position.copy(W3(wk.x,wk.y,1.65));
+      camera.lookAt(W3(wk.x+Math.cos(wk.yaw)*cpt,wk.y+Math.sin(wk.yaw)*cpt,1.65+Math.sin(wk.pitch)));camera.updateProjectionMatrix();return;}
     var pc=T3.povId&&camById(T3.povId);
     if(pc){var L=E.LENS[pc.lens],d=dirOf(pc),vw=w,vh=w*9/16;if(vh>h){vh=h;vw=h*16/9;}
       var k=1,tw=T3.tw;if(tw){k=Math.min(1,(performance.now()-tw.t0)/700);k=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;}
@@ -953,7 +1072,7 @@ var T3={ready:false,povId:null};
     camera.updateProjectionMatrix();
   }
   var pend=false;
-  T3.render=function(){if(!T3.ready||pend||S.view!=='3d')return;pend=true;requestAnimationFrame(function(){pend=false;place();renderer.setClearColor(new THREE.Color(css('--stage')),1);if(!T3.povId)renderer.clear();renderer.render(scene,camera);});};
+  T3.render=function(){if(!T3.ready||pend||S.view!=='3d')return;pend=true;requestAnimationFrame(function(){pend=false;place();sizeLabels();renderer.setClearColor(new THREE.Color(css('--stage')),1);if(!T3.povId)renderer.clear();renderer.render(scene,camera);});};
   T3.home=function(){var r=$('stage').getBoundingClientRect();orb={tx:M.W/2,ty:0,tz:-M.H/2,r:Math.max(150,150*1.45/(r.width/r.height)),th:-0.3,ph:0.86};T3.render();};
   T3.pz=1;T3.pox=0;T3.poy=0;T3.tw=null;
   T3.povClamp=function(){var c=T3.povId&&camById(T3.povId);if(!c||c.lens==='fish'){T3.pox=T3.poy=0;return;}var L=E.LENS[c.lens],tx=Math.tan(L.hf/2*Math.PI/180),tyv=Math.tan(L.vf/2*Math.PI/180),z=T3.pz;
@@ -962,6 +1081,55 @@ var T3={ready:false,povId:null};
     if(from&&camera){T3.tw={t0:performance.now(),p0:orbPos(),q0:new THREE.Vector3(orb.tx,orb.ty,orb.tz)};(function tick(){T3.render();if(T3.tw&&performance.now()-T3.tw.t0<720)requestAnimationFrame(tick);else{T3.tw=null;T3.render();}})();}else T3.tw=null;
     T3.syncCams();T3.render();setHint();};
   $('povexit').addEventListener('click',function(){T3.pov(null);});
+  // move the orbit to a place smoothly
+  T3.flyTo=function(x,y,r){if(!T3.ready)return;var a={tx:orb.tx,tz:orb.tz,r:orb.r},b={tx:x,tz:-y,r:r||Math.min(orb.r,60)},t0=performance.now();
+    (function tick(){var k=Math.min(1,(performance.now()-t0)/600);k=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;orb.tx=a.tx+(b.tx-a.tx)*k;orb.tz=a.tz+(b.tz-a.tz)*k;orb.r=a.r+(b.r-a.r)*k;T3.render();if(k<1&&!T3.walk&&!T3.povId&&S.view==='3d')requestAnimationFrame(tick);})();};
+  /* walk mode: a person at eye height inside the factory. At every place the panel lists the cameras that see that spot
+     (from each camera's coverage mask) and how clearly, and lines join those cameras to the walker. */
+  var keys={},joy={x:0,y:0},gWalk=null,wlast=0,wcell=-1,LVN=['ضعيفة','كشف','ملاحظة','تمييز','تعريف'];
+  T3.walk=null;
+  function lvOf(v){return v>=250?4:v>=125?3:v>=62.5?2:v>=25?1:0;}
+  function solidAt(x,y){if(x<0.4||y<0.4||x>M.W-0.4||y>M.H-0.4)return true;var i;
+    for(i=0;i<S.objects.length;i++){var o=S.objects[i];if(x>Math.min(o.x1,o.x2)-0.25&&x<Math.max(o.x1,o.x2)+0.25&&y>Math.min(o.y1,o.y2)-0.25&&y<Math.max(o.y1,o.y2)+0.25)return true;}
+    var sl=M.stairs||[];for(i=0;i<sl.length;i++){var q=sl[i];if(x>q[0]-0.2&&x<q[2]+0.2&&y>q[1]-0.2&&y<q[3]+0.2)return true;}
+    var ws=wallsNow();for(i=0;i<ws.length;i++){var w=ws[i],dx=w[2]-w[0],dy=w[3]-w[1],l2=dx*dx+dy*dy,t=l2?Math.max(0,Math.min(1,((x-w[0])*dx+(y-w[1])*dy)/l2)):0,px=w[0]+t*dx-x,py=w[1]+t*dy-y;if(px*px+py*py<0.09)return true;}
+    return false;}
+  function wmove(fx,fy){var wk=T3.walk,nx=wk.x+fx,ny=wk.y+fy;if(!solidAt(nx,ny)){wk.x=nx;wk.y=ny;}else if(fx&&!solidAt(nx,wk.y))wk.x=nx;else if(fy&&!solidAt(wk.x,ny))wk.y=ny;}
+  function walkMap(){var cm=$('walkmap'),g=cm.getContext('2d'),k=cm.width/M.W,H=cm.height,wk=T3.walk,off=(H-M.H*k)/2;g.clearRect(0,0,cm.width,H);g.fillStyle=css('--surface');g.fillRect(0,0,cm.width,H);
+    function py(y){return H-off-y*k;}
+    g.strokeStyle=css('--muted');g.lineWidth=1.5;wallsNow().forEach(function(w){g.beginPath();g.moveTo(w[0]*k,py(w[1]));g.lineTo(w[2]*k,py(w[3]));g.stroke();});
+    var ids=T3.walkSeenIds||[];S.cams.forEach(function(c){var on=ids.indexOf(c.id)>=0;g.fillStyle=on?'#16845b':css('--muted');g.beginPath();g.arc(c.x*k,py(c.y),on?5:2.5,0,6.3);g.fill();});
+    var x=wk.x*k,y=py(wk.y),a=-wk.yaw;g.fillStyle=css('--accent');g.beginPath();g.moveTo(x+Math.cos(a)*13,y+Math.sin(a)*13);g.lineTo(x+Math.cos(a+2.5)*9,y+Math.sin(a+2.5)*9);g.lineTo(x+Math.cos(a-2.5)*9,y+Math.sin(a-2.5)*9);g.closePath();g.fill();}
+  function walkSeen(){var wk=T3.walk,idx=Math.floor(wk.y/E.CELL)*E.NX+Math.floor(wk.x/E.CELL);
+    if(idx!==wcell){wcell=idx;var seen=[];S.cams.forEach(function(c){var m=masks[c.id]&&masks[c.id].m,v=m?m[idx]:0;if(v>0)seen.push({c:c,v:v});});seen.sort(function(p,q){return q.v-p.v;});T3.walkSeenIds=seen.map(function(q){return q.c.id;});
+      var h=seen.length?'<b class="okc">'+(seen.length===1?'كاميرا واحدة تراك هنا':seen.length+' كاميرات تراك هنا')+'</b>':'<b class="badc">لا تراك أي كاميرا هنا</b>';
+      h+='<ul>'+seen.slice(0,5).map(function(q){var l=lvOf(q.v);return '<li><span>'+esc(camLabel(q.c))+'</span><i class="lv lv'+l+'">'+LVN[l]+'</i></li>';}).join('')+'</ul>';if(seen.length>5)h+='<small>و'+(seen.length-5)+' أخرى</small>';
+      $('walkseen').innerHTML=h;clearGroup(gWalk);var pts=[],me=W3(wk.x,wk.y,1.1);seen.forEach(function(q){pts.push(W3(q.c.x,q.c.y,q.c.h),me);});
+      if(pts.length)gWalk.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x16845b,transparent:true,opacity:0.75})));}
+    walkMap();}
+  T3.walkStep=function(d){var wk=T3.walk;if(!wk)return;var n=Math.max(1,Math.ceil(Math.abs(d)/0.2));for(var i=0;i<n;i++)wmove(Math.cos(wk.yaw)*d/n,Math.sin(wk.yaw)*d/n);walkSeen();T3.render();};
+  T3.walkLook=function(){walkMap();T3.render();};
+  function wtick(ts){if(!T3.walk)return;var dt=Math.max(0,Math.min(0.05,(ts-wlast)/1000));wlast=ts;
+    var f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y,sd=(keys.KeyD?1:0)-(keys.KeyA?1:0),turn=(keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0)-joy.x;
+    if(Math.abs(f)>0.05||sd||Math.abs(turn)>0.05){var wk=T3.walk,sp=(keys.ShiftLeft||keys.ShiftRight?8:4)*dt;wk.yaw+=turn*1.9*dt;
+      var mx=Math.cos(wk.yaw)*f+Math.sin(wk.yaw)*sd,my=Math.sin(wk.yaw)*f-Math.cos(wk.yaw)*sd,l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l;}
+      var n=Math.max(1,Math.ceil(l*sp/0.15));for(var i=0;i<n;i++)wmove(mx*sp/n,my*sp/n);walkSeen();T3.render();}
+    requestAnimationFrame(wtick);}
+  T3.walkStart=function(at){if(!T3.ready||S.view!=='3d')return;if(T3.povId)T3.pov(null);var sx=at?at[0]:3,sy=at?at[1]:20.1;if(solidAt(sx,sy)){sx=M.W/2;sy=M.H/2;}
+    T3.walk={x:sx,y:sy,yaw:at&&at[2]!=null?at[2]:0,pitch:-0.05};wcell=-1;keys={};if(!gWalk){gWalk=new THREE.Group();scene.add(gWalk);}
+    $('walkhud').hidden=false;$('joy').hidden=!COARSE;$('tip3').hidden=true;$('walkbtn').setAttribute('aria-pressed','true');T3.syncCams();walkSeen();setHint();wlast=performance.now();requestAnimationFrame(wtick);T3.render();};
+  T3.walkStop=function(){if(!T3.walk)return;T3.walk=null;T3.walkSeenIds=null;keys={};joy.x=joy.y=0;if(gWalk)clearGroup(gWalk);$('walkhud').hidden=true;$('joy').hidden=true;$('walkbtn').setAttribute('aria-pressed','false');if(T3.ready){T3.syncCams();T3.render();}setHint();};
+  $('walkbtn').addEventListener('click',function(){if(T3.walk)T3.walkStop();else T3.walkStart();});
+  $('walkexit').addEventListener('click',function(){T3.walkStop();});
+  document.addEventListener('keydown',function(e){if(!T3.walk||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;if(e.code==='Escape'){T3.walkStop();return;}
+    if(/^(Key[WASD]|Arrow(Up|Down|Left|Right)|Shift(Left|Right))$/.test(e.code)){keys[e.code]=true;if(e.code.indexOf('Arrow')===0)e.preventDefault();}});
+  document.addEventListener('keyup',function(e){delete keys[e.code];});
+  window.addEventListener('blur',function(){keys={};});
+  (function(){var j=$('joy'),kb=$('joyk'),id=null;
+    function set(e){var r=j.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2),l=Math.hypot(x,y);if(l>1){x/=l;y/=l;}joy.x=x;joy.y=y;kb.style.transform='translate('+x*28+'px,'+y*28+'px)';}
+    function end(e){if(e.pointerId!==id)return;id=null;joy.x=joy.y=0;kb.style.transform='';}
+    j.addEventListener('pointerdown',function(e){id=e.pointerId;j.setPointerCapture(id);set(e);e.preventDefault();});j.addEventListener('pointermove',function(e){if(e.pointerId===id)set(e);});
+    j.addEventListener('pointerup',end);j.addEventListener('pointercancel',end);})();
   function bind(){
     var el=renderer.domElement,P={},st=null,pin=null;
     el.addEventListener('contextmenu',function(e){e.preventDefault();});
@@ -969,6 +1137,7 @@ var T3={ready:false,povId:null};
       if(ids.length===2){var a=P[ids[0]],b=P[ids[1]];pin={d:Math.hypot(a.x-b.x,a.y-b.y),r:orb.r,z:T3.pz,mx:(a.x+b.x)/2,my:(a.y+b.y)/2};st=null;return;}
       st={x:e.clientX,y:e.clientY,pan:e.button===2||e.shiftKey,moved:false};});
     el.addEventListener('pointermove',function(e){if(!(e.pointerId in P))return;P[e.pointerId]={x:e.clientX,y:e.clientY};
+      if(T3.walk){if(!st)return;var wdx=e.clientX-st.x,wdy=e.clientY-st.y;st.x=e.clientX;st.y=e.clientY;st.moved=true;T3.walk.yaw+=wdx*0.005;T3.walk.pitch=Math.max(-1.2,Math.min(1.2,T3.walk.pitch+wdy*0.004));T3.walkLook();return;}
       if(T3.povId){if(T3.tw)return;if(pin){var ids2=Object.keys(P);if(ids2.length<2)return;var a2=P[ids2[0]],b2=P[ids2[1]];T3.pz=Math.max(0.15,Math.min(1,pin.z*pin.d/Math.hypot(a2.x-b2.x,a2.y-b2.y)));T3.povClamp();T3.render();return;}
         if(!st)return;var pc=camById(T3.povId);if(!pc||pc.lens==='fish')return;var L=E.LENS[pc.lens],ddx=e.clientX-st.x,ddy=e.clientY-st.y;st.x=e.clientX;st.y=e.clientY;if(Math.abs(ddx)+Math.abs(ddy)>3)st.moved=true;
         T3.pox-=ddx/(T3.vw||400)*2*Math.tan(L.hf/2*Math.PI/180)*T3.pz;T3.poy+=ddy/(T3.vh||225)*2*Math.tan(L.vf/2*Math.PI/180)*T3.pz;T3.povClamp();T3.render();return;}
@@ -981,11 +1150,16 @@ var T3={ready:false,povId:null};
     var tap3={t:0};
     function up(e){delete P[e.pointerId];if(Object.keys(P).length<2){if(pin){pin=null;st=null;return;}}
       if(e.pointerType==='touch'&&st&&!st.moved&&T3.povId){var tn=Date.now();if(tn-tap3.t<320){tap3.t=0;T3.pz=1;T3.pox=T3.poy=0;T3.render();st=null;return;}tap3.t=tn;}
-      if(st&&!st.moved&&!T3.povId){var r=el.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(mouse,camera);var hit=ray.intersectObjects(pick);
+      if(st&&!st.moved&&!T3.povId&&!T3.walk){var r=el.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(mouse,camera);var hit=ray.intersectObjects(pick);
         var hid=hit.length?hit[0].object.userData.id:null;if(hid&&S.tab!=='cams')$('t-cams').click();select(hid);}st=null;}
     el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
     el.addEventListener('dblclick',function(){if(T3.povId){T3.pz=1;T3.pox=T3.poy=0;T3.render();}});
-    el.addEventListener('wheel',function(e){e.preventDefault();if(T3.povId){if(T3.tw)return;T3.pz=Math.max(0.15,Math.min(1,T3.pz*Math.exp(e.deltaY*0.0012)));T3.povClamp();T3.render();return;}orb.r=Math.max(8,Math.min(400,orb.r*Math.exp(e.deltaY*0.0012)));T3.render();},{passive:false});
+    var hovQ=false;
+    el.addEventListener('mousemove',function(e){if(e.buttons||T3.povId||T3.walk||hovQ)return;hovQ=true;var cx=e.clientX,cy=e.clientY;
+      requestAnimationFrame(function(){hovQ=false;var r=el.getBoundingClientRect(),tp=$('tip3');mouse.set((cx-r.left)/r.width*2-1,-((cy-r.top)/r.height)*2+1);ray.setFromCamera(mouse,camera);var hit=ray.intersectObjects(pick),c=hit.length&&camById(hit[0].object.userData.id);
+        if(c){tp.textContent=camLabel(c)+' · '+roleParts(c).place;tp.style.left=Math.min(r.width-200,cx-r.left+14)+'px';tp.style.top=(cy-r.top+16)+'px';tp.hidden=false;el.style.cursor='pointer';}else{tp.hidden=true;el.style.cursor='';}});});
+    el.addEventListener('mouseleave',function(){$('tip3').hidden=true;});
+    el.addEventListener('wheel',function(e){e.preventDefault();if(T3.walk){T3.walkStep(-e.deltaY*0.004);return;}if(T3.povId){if(T3.tw)return;T3.pz=Math.max(0.15,Math.min(1,T3.pz*Math.exp(e.deltaY*0.0012)));T3.povClamp();T3.render();return;}orb.r=Math.max(8,Math.min(400,orb.r*Math.exp(e.deltaY*0.0012)));T3.render();},{passive:false});
   }
 })();
 
@@ -996,8 +1170,8 @@ var T3={ready:false,povId:null};
 var SH={db:null,mode:'connecting',loaded:{cams:false,objs:false},cams:{},objs:{},pend:{},writing:{},timers:{},needRebuild:false,remoteSeen:false};
 var COMMITTED={cams:{},objs:{}},UNDO=[],ME='';
 try{ME=localStorage.getItem('door-factory-cctv-name')||'';}catch(e){}
-var CAMF=['x','y','h','yaw','tilt','lens','range','mount','role','pt','ext'],OBJF=['cat','x1','y1','x2','y2','name','dust','h'];
-function canon(r,kind){if(!r)return null;var F=kind==='cams'?CAMF:OBJF,o={};F.forEach(function(f){if(r[f]!==undefined&&r[f]!==null&&r[f]!=='')o[f]=r[f];});return JSON.stringify(o);}
+var CAMF=['x','y','h','yaw','tilt','lens','range','mount','role','pt','ext','st'],OBJF=['cat','x1','y1','x2','y2','name','dust','h'];
+function canon(r,kind,geo){if(!r)return null;var F=kind==='cams'?CAMF:OBJF,o={};F.forEach(function(f){if(geo&&f==='st')return;if(r[f]!==undefined&&r[f]!==null&&r[f]!=='')o[f]=r[f];});return JSON.stringify(o);}
 function effOv(kind){if(SH.mode==='shared')return SH[kind];if(SH.mode==='readonly')return Object.assign({},SH[kind],LOV[kind]);return LOV[kind];}
 function defById(id){for(var i=0;i<DEFAULTS.current.length;i++)if(DEFAULTS.current[i].id===id)return DEFAULTS.current[i];return null;}
 function defObj(id){var a=modelObjects();for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null;}
@@ -1010,7 +1184,7 @@ function cleanRec(kind,r){if(!r||typeof r!=='object')return null;var o={},v;
     if((v=numIn(r.x,-20,M.W+20))!==undefined)o.x=v;if((v=numIn(r.y,-20,M.H+20))!==undefined)o.y=v;if((v=numIn(r.h,0.5,20))!==undefined)o.h=v;
     if((v=numIn(r.yaw,-1e4,1e4))!==undefined)o.yaw=Math.round(((v%360)+360)%360);if((v=numIn(r.tilt,0,90))!==undefined)o.tilt=v;if((v=numIn(r.range,1,200))!==undefined)o.range=v;
     if(r.lens!=null&&E.LENS[String(r.lens)])o.lens=String(r.lens);if(r.mount==='wall'||r.mount==='pendant')o.mount=r.mount;
-    if(typeof r.role==='string')o.role=r.role.slice(0,140);if((v=numIn(r.pt,1,999))!==undefined)o.pt=Math.round(v);if(r.ext!=null)o.ext=!!r.ext;}
+    if(typeof r.role==='string')o.role=r.role.slice(0,140);if((v=numIn(r.pt,1,999))!==undefined)o.pt=Math.round(v);if(r.ext!=null)o.ext=!!r.ext;if(typeof r.st==='string'&&STN[r.st]&&r.st!=='plan')o.st=r.st;}
   else{
     if(r.cat!=null&&M.cats[r.cat])o.cat=r.cat;['x1','x2'].forEach(function(k){if((v=numIn(r[k],-20,M.W+20))!==undefined)o[k]=v;});['y1','y2'].forEach(function(k){if((v=numIn(r[k],-20,M.H+20))!==undefined)o[k]=v;});
     if(typeof r.name==='string')o.name=r.name.slice(0,60);if(r.dust!=null)o.dust=!!r.dust;if((v=numIn(r.h,0.1,20))!==undefined)o.h=v;}
@@ -1021,7 +1195,7 @@ function mergeList(base,ov,kind){var out=[],seen={};
   Object.keys(ov).sort().forEach(function(id){if(seen[id]||!IDRE[kind].test(id)||(M.retired[kind]&&M.retired[kind][id]))return;var o=cleanRec(kind,ov[id]);if(!o||o.deleted)return;
     var r=Object.assign(clone(NEWDEF[kind]),o);if(kind==='cams'?(r.x===undefined||r.y===undefined):(r.x1===undefined||r.y1===undefined||r.x2===undefined||r.y2===undefined))return;r.id=id;out.push(r);});return out;}
 // An override that repeats the default changes nothing: it must not be shown or counted as an edit.
-function isChanged(item,kind){var d=kind==='cams'?defById(item.id):defObj(item.id);return !d||canon(d,kind)!==canon(item,kind);}
+function isChanged(item,kind){var d=kind==='cams'?defById(item.id):defObj(item.id);return !d||canon(d,kind,true)!==canon(item,kind,true);}
 function realOv(kind,id,rec){if(M.retired[kind]&&M.retired[kind][id])return false;var d=kind==='cams'?defById(id):defObj(id),o=cleanRec(kind,rec);if(!o)return false;if(o.deleted)return !!d;if(!d)return IDRE[kind].test(id);return canon(Object.assign(clone(d),o),kind)!==canon(d,kind);}
 function snapCommitted(){COMMITTED={cams:{},objs:{}};if(S.scen==='current')S.cams.forEach(function(c){COMMITTED.cams[c.id]=canon(c,'cams');});S.objects.forEach(function(o){COMMITTED.objs[o.id]=canon(o,'objs');});}
 function rebuildFromOV(){
@@ -1280,7 +1454,9 @@ function firstHelp(){var seen=false;try{seen=!!localStorage.getItem('door-factor
 $('helpbtn').addEventListener('click',function(){$('myname').value=ME;$('help').hidden=false;$('helpok').focus();});
 $('helpok').addEventListener('click',function(){ME=$('myname').value.trim().slice(0,40);try{localStorage.setItem('door-factory-cctv-name',ME);localStorage.setItem('door-factory-cctv-help','1');}catch(e){}$('help').hidden=true;});
 $('help').addEventListener('keydown',function(e){if(e.key==='Escape')$('helpok').click();});
-$('zonejump').addEventListener('change',function(){var z=M.zones[+this.value];if(!z)return;setView('2d');
+$('zonejump').addEventListener('change',function(){var z=M.zones[+this.value];if(!z)return;
+  if(S.view==='3d'&&T3.ready){if(T3.walk)T3.walkStop();if(T3.povId)T3.pov(null);T3.flyTo((z[2]+z[4])/2,(z[3]+z[5])/2,Math.max(20,Math.max(z[4]-z[2],z[5]-z[3])*1.6));this.value='';return;}
+  setView('2d');
   var w=z[4]-z[2],h=z[5]-z[3];V.s=Math.max(2,Math.min(40,Math.min((V.w-60)/(w+4),(V.h-90)/(h+4))));V.ox=V.w/2-(z[2]+w/2)*V.s;V.oy=V.h/2+30+(z[3]+h/2)*V.s;V.user=true;draw();this.value='';});
 
 /* ---------- view switching ---------- */
@@ -1288,6 +1464,7 @@ function setView(v){
   if(v!=='3d'&&T3.povId)T3.pov(null);
   S.view=v;document.querySelector('main').dataset.view=v;$('sp-2d').setAttribute('aria-pressed',v==='2d');$('sp-3d').setAttribute('aria-pressed',v==='3d');$('v-2d').setAttribute('aria-pressed',v==='2d');$('v-3d').setAttribute('aria-pressed',v==='3d');$('v-rep').setAttribute('aria-pressed',v==='rep');
   cv.hidden=v!=='2d';$('three').hidden=v!=='3d';$('report').hidden=v!=='rep';$('tools').hidden=v==='rep';
+  if(v!=='3d')T3.walkStop();$('walkbtn').hidden=v!=='3d';$('tip3').hidden=true;cmpRender();
   if(v==='3d'){if(T3.init()){T3.refresh();T3.render();}}
   if(v==='rep')renderReport();
   renderLegend();setHint();draw();
@@ -1311,7 +1488,8 @@ Promise.all([fetch('plan.json').then(function(r){return r.json();}),fetch('cams.
   PBOX=PLAN.map(function(r){var p=r.p,b=[1e9,1e9,-1e9,-1e9];for(var i=0;i<p.length;i+=2){if(p[i]<b[0])b[0]=p[i];if(p[i]>b[2])b[2]=p[i];if(p[i+1]<b[1])b[1]=p[i+1];if(p[i+1]>b[3])b[3]=p[i+1];}return b;});
   load();$('scen').value=S.scen;S.objects=mergeList(modelObjects(),effOv('objs'),'objs');
   S.cams=S.scen==='current'?mergeList(DEFAULTS.current,effOv('cams'),'cams'):(STORE.proposal||clone(DEFAULTS.proposal));snapCommitted();
-  M.zones.forEach(function(z,i){var o=document.createElement('option');o.value=i;o.textContent=z[1];$('zonejump').appendChild(o);});
+  M.zones.forEach(function(z,i){var o=document.createElement('option');o.value=i;o.textContent=z[1];$('zonejump').appendChild(o);var o2=document.createElement('option');o2.value=z[0];o2.textContent=z[1];$('f-zone').appendChild(o2);});
+  var oe=document.createElement('option');oe.value='ext';oe.textContent='خارجي';$('f-zone').appendChild(oe);
   updatePlanHide();renderObjEditor();renderObjList();NETS=effNet();$('netk').value=String(NETS.k);start();setSave();initShared();firstHelp();
 }).catch(function(){$('hint').textContent='تعذّر تحميل بيانات المخطط. أعد فتح الصفحة.';});
 })();

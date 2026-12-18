@@ -893,6 +893,11 @@ var T3={ready:false,povId:null};
       if(k==='f'){gObj.add(box(x1,y1,x2,y2,0,hz,0xe4edf1,0.7));return;}
       if(k==='o'){gObj.add(box(x1,y1,x2,y2,0,hz,0xe9e4d8,0.9));return;}
       gObj.add(box(x1,y1,x2,y2,0,hz,k==='p'?0xb8c2cb:0x8d9aa6,k==='p'?0.16:0.45));});
+    // stairs: each step a block from the floor to its tread, in the wood of the stair; the landing as one slab
+    (M.stairs||[]).forEach(function(st){var n=st[7],dz=(st[6]-st[5])/n;
+      if(st[5]===st[6]){gObj.add(box(st[0],st[1],st[2],st[3],0,st[5],0x7a5034,1));return;}
+      for(var i=0;i<n;i++){var L=st[3]-st[1],a,b;if(st[4]==='n'){a=st[1]+L*i/n;b=st[1]+L*(i+1)/n;}else{b=st[3]-L*i/n;a=st[3]-L*(i+1)/n;}
+        gObj.add(box(st[0],a,st[2],b,0,st[5]+dz*(i+1),i%2?0x8a5a3a:0x7f5335,1));}});
     S.objects.forEach(function(o){var c=M.cats[o.cat]||M.cats.machine,h=objH(o),x1=Math.min(o.x1,o.x2),x2=Math.max(o.x1,o.x2),y1=Math.min(o.y1,o.y2),y2=Math.max(o.y1,o.y2);
       gObj.add(box(x1,y1,x2,y2,0,h,new THREE.Color(c.c),1));
       if(o.name&&S.layers.lab){var lb=label(o.name.split(' ')[0],false,o.name.length>2?o.name:'');lb.position.copy(W3((x1+x2)/2,(y1+y2)/2,h+1.1));gObj.add(lb);}});

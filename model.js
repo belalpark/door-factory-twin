@@ -32,6 +32,15 @@
     [25.3, 38.4, 37.0, 38.4, 'o'], [25.3, 32.5, 25.3, 38.4, 'o'], [37.0, 32.5, 37.0, 38.4, 'o'],
     [25.3, 32.5, 25.8, 32.5, 'g'], [26.8, 32.5, 37.0, 32.5, 'g']
   ];
+  // the U-shaped stair (Belal's video IMG_0418, 18 Dec 2026): the lower flight starts at the hall on the east side and
+  // rises north to a landing at the north wall; the upper flight comes back south on the west side to a floor above
+  // the offices, which the twin does not model. Heights are estimates: landing 1.8 m, upper floor 3.6 m.
+  // [x1, y1, x2, y2, direction of rise n|s, z from, z to, steps]
+  M.stairs = [
+    [10.1, 35.6, 11.3, 38.4, 'n', 0, 1.8, 10],
+    [8.6, 38.4, 11.3, 40.0, 'n', 1.8, 1.8, 1],
+    [8.6, 35.6, 9.85, 38.4, 's', 1.8, 3.6, 10]
+  ];
   // rooms with a ceiling: a camera inside is mounted under it
   M.rooms = [
     ['B01', 'مكتب المدير', 25.3, 32.5, 37.0, 38.4, 3.0],

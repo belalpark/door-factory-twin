@@ -1335,7 +1335,7 @@ function flushNet(){if(SH.netWriting||!SH.netPend||!SH.db)return;var rec=SH.netP
   SH.db.doc('net/main').set(rec).then(function(){SH.netWriting=false;if(SH.netPend===rec)SH.netPend=null;else flushNet();setSave();},
     function(e){SH.netWriting=false;var c=e&&e.code;if(c==='invalid_argument'||c==='not_granted'||c==='revoked'){LOV.net=SH.netPend;SH.netPend=null;goReadonly();}else setTimeout(flushNet,3000);});}
 function netCams(){return S.cams.map(function(c){return {id:c.id,x:c.x,y:c.y,h:c.h,ext:c.ext,lens:c.lens};});}
-function netUpdate(){if(!window.NET||!S.cams)return;NPLAN=NET.plan(netCams(),NETS['cabs'+NETS.k],NETS.server,NET.P);if(S.tab==='net'&&!(drag&&drag.k==='net'))renderNet();}
+function netUpdate(){if(!window.NET||!S.cams)return;NPLAN=NET.plan(netCams(),NETS['cabs'+NETS.k],NETS.server,NET.P);finderCabs();if(S.tab==='net'&&!(drag&&drag.k==='net'))renderNet();}
 function hitNet(p){var best=null,bd=18,cabs=NETS['cabs'+NETS.k];cabs.forEach(function(c,i){var d=Math.hypot(X(c[0])-p.x,Y(c[1])-p.y);if(d<bd){bd=d;best=i;}});
   var d=Math.hypot(X(NETS.server[0])-p.x,Y(NETS.server[1])-p.y);if(d<bd)best='server';return best;}
 function lpath(a,b){ctx.moveTo(X(a[0]),Y(a[1]));ctx.lineTo(X(b[0]),Y(a[1]));ctx.lineTo(X(b[0]),Y(b[1]));}

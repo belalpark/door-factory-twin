@@ -284,6 +284,38 @@ html,body{overscroll-behavior:none}
 #cmpbar{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);z-index:3;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;width:max-content;max-width:calc(100% - 32px);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px;box-shadow:0 4px 14px rgba(10,16,22,.14)}
 .chipx{border:1px solid var(--line);border-radius:999px;background:var(--stage);color:var(--ink);padding:2px 10px;min-height:28px;font:inherit;font-size:12.5px;cursor:pointer}
 .overlay .box.wide{max-width:860px}
+/* rooms drawn from the site videos */
+.rmcard{display:grid;grid-template-columns:112px minmax(0,1fr);gap:10px;align-items:center;width:100%;text-align:start;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:8px;margin:0 0 10px;cursor:pointer;font:inherit;color:inherit}
+.rmcard:hover{border-color:var(--brand-edge)}
+.rmcard img{width:112px;height:70px;object-fit:cover;border-radius:6px;background:var(--stage);display:block}
+.rmcard b{display:block;font-size:15px}.rmcard small{display:block;font-size:13px;color:var(--muted)}
+.overlay .box.room{max-width:1120px;padding:14px}
+.rmhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}.rmhead h2{margin:0}
+.stseg.rmseg{grid-template-columns:repeat(3,minmax(0,1fr));max-width:520px}.stseg.rmseg.two{grid-template-columns:repeat(2,minmax(0,1fr));max-width:360px}
+.stseg.rmseg button{min-height:34px}
+.rmgrid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:12px;align-items:start}
+.rmstage{position:relative;background:#aeb4be;border-radius:8px;overflow:hidden;display:flex;justify-content:center;align-items:center;min-height:160px}
+.rmwrap{position:relative;width:min(100%,calc(var(--rmh,62vh)*var(--ar,1.6)));line-height:0}
+.rmwrap img{display:block;width:100%;height:100%}
+.rmdot{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:var(--brand);color:var(--brand-ink);font:700 14px/22px var(--f-num);text-align:center;padding:0;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.45)}
+.rmdot.on{background:#17212b;color:#fff;transform:translate(-50%,-50%) scale(1.22);z-index:1}
+.rmnav{position:absolute;inset-inline:8px;bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
+.rmnav>*{pointer-events:auto}.rmnav output{background:rgba(16,22,28,.72);color:#fff;border-radius:6px;padding:2px 10px;font-size:13px;line-height:1.5}
+.rmnotes{list-style:none;margin:0;padding:0;max-height:62vh;overflow:auto}
+.rmnotes li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;padding:7px 6px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.45;border-radius:6px}
+.rmnotes li[data-k]{cursor:pointer}.rmnotes li.on{background:var(--stage)}
+.rmnotes .n{width:22px;height:22px;border-radius:50%;background:var(--brand);color:var(--brand-ink);font:700 13px/22px var(--f-num);text-align:center}
+.rmnotes .n.none{background:transparent;color:var(--muted)}
+.tagv,.tage,.tagw{display:inline-block;font-size:11.5px;line-height:1.5;border-radius:4px;padding:0 5px;margin-inline-start:4px;white-space:nowrap}
+.tagv{background:#e3f2ea;color:#0d6b47}.tage{background:#fff1d6;color:#7d5200}.tagw{background:#fde4e1;color:#a3261a}
+:root[data-theme="dark"] .tagv{background:#12372a;color:#8fd9b6}:root[data-theme="dark"] .tage{background:#3d2f10;color:#f0c674}:root[data-theme="dark"] .tagw{background:#44201c;color:#f3a59c}
+#rm-cap{margin:8px 0 6px}
+@media (max-width:860px){
+  .rmgrid{grid-template-columns:minmax(0,1fr)}.rmwrap{--rmh:46vh}.rmnotes{max-height:none}.overlay .box.room{padding:10px}
+}
+@media (max-height:520px) and (orientation:landscape){.rmwrap{--rmh:70vh}}
+@media print{#roomdlg{display:none}}
+
 #cmpbody{overflow:auto;max-height:64vh}
 table.cmp{width:100%;border-collapse:collapse;font-size:14px}
 table.cmp th,table.cmp td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:start;vertical-align:top}
@@ -340,7 +372,8 @@ table.cmp tr.diff td{background:var(--accent-soft)}
     <div class="tabs" role="tablist">
       <button role="tab" id="t-cams" aria-selected="true" aria-controls="p-cams">الكاميرات</button>
       <button role="tab" id="t-obj" aria-selected="false" aria-controls="p-obj">المكائن</button>
-      <button role="tab" id="t-net" aria-selected="false" aria-controls="p-net">الكبائن والشبكة</button>
+      <button role="tab" id="t-rooms" aria-selected="false" aria-controls="p-rooms">الغرف</button>
+      <button role="tab" id="t-net" aria-selected="false" aria-controls="p-net">الكبائن</button>
       <button role="tab" id="t-set" aria-selected="false" aria-controls="p-set">الإعدادات</button>
     </div>
     <div class="tabbody" id="p-cams" role="tabpanel">
@@ -366,6 +399,11 @@ table.cmp tr.diff td{background:var(--accent-soft)}
       <div class="row" id="objtools" hidden><button class="btn primary" id="addobj" aria-pressed="false">+ إضافة ماكينة</button><button class="btn ghost" id="resetobj">استعادة اللاي اوت الأصلي</button></div>
       <p class="tip" id="objtip">للاستعراض فقط: الاسم والمقاس والمحور. اضغط «تعديل» لتغيير الأماكن والمقاسات.</p>
       <div id="objlist"><div id="ol-a"></div><div id="objeditor"></div><div id="ol-b"></div></div>
+    </div>
+    <div class="tabbody" id="p-rooms" role="tabpanel" hidden>
+      <div class="secthead"><h2>الغرف</h2></div>
+      <p class="tip">غرف مرسومة من فيديوهات الموقع: الفرش والخامات، وما تراه كاميرا كل غرفة، وملاحظات مرقّمة.</p>
+      <div id="roomlist"></div>
     </div>
     <div class="tabbody" id="p-net" role="tabpanel" hidden>
       <section class="card">
@@ -453,6 +491,7 @@ table.cmp tr.diff td{background:var(--accent-soft)}
       <li><b>اقرأ الألوان:</b> الأحمر مكان لا تراه أي كاميرا، والأزرق ما تراه الكاميرا المختارة. الدائرة الحمراء المنقّطة حول الفرن ممنوع التركيب داخلها.</li>
       <li><b>أضف أو احذف:</b> الإضافة فقط من زر «+ إضافة كاميرا» ثم النقر مكانها، والحذف من بطاقة الكاميرا.</li>
       <li><b>ابحث وقارن وتابع التركيب:</b> خانة البحث تصفّي الكاميرات بالمنطقة والحالة والكبينة. في بطاقة الكاميرا حدّد حالة تركيبها، و«أضف للمقارنة» يضع حتى أربع كاميرات جنبًا إلى جنب.</li>
+      <li><b>الغرف:</b> تبويب «الغرف» يعرض المكاتب والدرج مرسومة بفرشها من فيديو الموقع، مع ما تراه كاميرا كل غرفة وملاحظات مرقّمة.</li>
       <li><b>جولة مشي:</b> في العرض ثلاثي الأبعاد اضغط «جولة مشي» لتتجول داخل المصنع وترى في كل موضع أي الكاميرات تراك وبأي وضوح.</li>
       <li id="help-save"><b>الحفظ تلقائي</b> ويظهر للجميع. زر «تراجع» يلغي آخر تعديل.</li>
     </ol>
@@ -465,6 +504,19 @@ table.cmp tr.diff td{background:var(--accent-soft)}
     <h2 id="cmp-h">مقارنة الكاميرات</h2>
     <div id="cmpbody"></div>
     <div class="row" style="justify-content:flex-end"><button class="btn" id="cmpclose">إغلاق</button></div>
+  </div>
+</div>
+<div class="overlay" id="roomdlg" hidden role="dialog" aria-modal="true" aria-labelledby="rm-h">
+  <div class="box room">
+    <div class="rmhead"><h2 id="rm-h"></h2><button class="btn" id="rm-close">إغلاق</button></div>
+    <div class="stseg rmseg" id="rm-seg" role="group" aria-label="طريقة العرض"><button type="button" data-v="doll" aria-pressed="true">الرسم ثلاثي الأبعاد</button><button type="button" data-v="cam" aria-pressed="false">ما تراه الكاميرا</button><button type="button" data-v="real" aria-pressed="false">من الواقع</button></div>
+    <div class="rmgrid">
+      <div class="rmstage"><div class="rmwrap" id="rm-wrap"><img id="rm-img" alt=""><div id="rm-dots"></div></div>
+        <div class="rmnav" id="rm-nav" hidden><button type="button" class="btn" id="rm-prev">السابقة</button><output id="rm-count"></output><button type="button" class="btn" id="rm-next">التالية</button></div></div>
+      <ol class="rmnotes" id="rm-notes"></ol>
+    </div>
+    <p class="tip" id="rm-cap"></p>
+    <div class="row"><button type="button" class="btn primary" id="rm-go">اذهب إلى الغرفة في المخطط</button><button type="button" class="btn" id="rm-camsel">اختر كاميرا الغرفة</button><button type="button" class="btn" id="rm-pov">منظور الكاميرا الحي</button></div>
   </div>
 </div>
 <div class="toast2" id="toast2" hidden></div>
@@ -526,7 +578,7 @@ function nextId(){var n=0,ids=S.cams.map(function(c){return c.id;}).concat((DEFA
 
 /* ---------- computation ---------- */
 function recompute(full){
-  if(full||!occ){occ=E.build(S.heights,S.t,S.objects,wallsNow());masks={};}
+  if(full||!occ){occ=E.build(S.heights,S.t,S.objects,wallsNow().concat(M.doorLeaves||[]));masks={};}
   var list=[];
   S.cams.forEach(function(c){
     var sig=[c.x,c.y,c.h,c.yaw,c.tilt,c.lens,c.range].join(',');
@@ -623,6 +675,7 @@ function paintPlan(g,tx,ty,s,o){
     S.objects.forEach(function(ob){var c=M.cats[ob.cat]||M.cats.machine,x1=Math.min(ob.x1,ob.x2),x2=Math.max(ob.x1,ob.x2),y1=Math.min(ob.y1,ob.y2),y2=Math.max(ob.y1,ob.y2);
       g.fillStyle=c.c;g.globalAlpha=(o.objA||0.16)+(ob.name?0.1:0);g.fillRect(tx(x1),ty(y2),(x2-x1)*s,(y2-y1)*s);g.globalAlpha=1;
       var sel=ob.id===S.selObj;g.strokeStyle=sel?css('--accent'):c.c;g.globalAlpha=sel?1:0.55;g.lineWidth=sel?3:1;g.strokeRect(tx(x1),ty(y2),(x2-x1)*s,(y2-y1)*s);g.globalAlpha=1;});
+    if(M.furn&&s>5){g.lineWidth=0.6;g.strokeStyle='rgba(23,33,43,.4)';M.furn.forEach(function(f){if(f[5]>2.4)return;g.fillStyle=f[6];g.globalAlpha=0.8;g.fillRect(tx(f[0]),ty(f[3]),(f[2]-f[0])*s,(f[3]-f[1])*s);g.globalAlpha=1;if(s>14)g.strokeRect(tx(f[0]),ty(f[3]),(f[2]-f[0])*s,(f[3]-f[1])*s);});}
     g.strokeStyle='#2f5d9b';g.lineWidth=1.4;g.setLineDash([6,4]);g.beginPath();
     M.frames.forEach(function(f){g.moveTo(tx(f[0]),ty(f[1]));g.lineTo(tx(f[2]),ty(f[3]));});g.stroke();g.setLineDash([]);
     if(o.labels&&S.layers.lab&&s>4.2){g.fillStyle=ink;g.font='500 '+Math.max(8,Math.min(12,s*1.25))+'px '+css('--f-num');g.textAlign='center';g.textBaseline='middle';
@@ -918,13 +971,51 @@ $('s-wall').addEventListener('input',function(){S.wallH=+this.value;$('o-wall').
 ['plan','obj','grid','lab','fov','net'].forEach(function(k){$('l-'+k).addEventListener('change',function(){S.layers[k]=this.checked;draw();if(T3.ready){T3.paintFloor();T3.syncCams();T3.render();}});});
 [['o-cov','cov'],['o-dori','dori'],['o-off','off']].forEach(function(p){$(p[0]).addEventListener('click',function(){S.overlay=p[1];['o-cov','o-dori','o-off'].forEach(function(i){$(i).setAttribute('aria-pressed',i===p[0]);});paintCoverage();renderLegend();draw();if(T3.ready)T3.render();});});
 $('fit').addEventListener('click',function(){if(S.view==='2d'){V.user=false;fit();draw();}else if(T3.ready){T3.home();}});
-var TABS=[['t-cams','p-cams'],['t-obj','p-obj'],['t-net','p-net'],['t-set','p-set']];
+var TABS=[['t-cams','p-cams'],['t-obj','p-obj'],['t-rooms','p-rooms'],['t-net','p-net'],['t-set','p-set']];
 TABS.forEach(function(p){$(p[0]).addEventListener('click',function(){TABS.forEach(function(t){$(t[0]).setAttribute('aria-selected',t[0]===p[0]);$(t[1]).hidden=t[1]!==p[1];});var was=S.tab;S.tab=p[0].slice(2);
   if(S.tab!=='cams'&&S.adding){S.adding=false;$('add').setAttribute('aria-pressed','false');$('add').textContent='+ إضافة كاميرا';cv.style.cursor='';}
   if(S.tab!=='net'&&S.netEdit){S.netEdit=false;$('netedit').setAttribute('aria-pressed','false');}
   if(S.tab!=='obj'&&S.addingObj){S.addingObj=false;$('addobj').setAttribute('aria-pressed','false');$('addobj').textContent='+ إضافة ماكينة';cv.style.cursor='';}
   if(S.tab!=='cams'&&S.sel)select(null);if(S.tab!=='obj'&&S.selObj){S.selObj=null;renderObjEditor();renderObjList();}
   document.querySelector('main').classList.toggle('split',S.tab==='set');if(S.tab==='net')renderNet();paintCoverage();renderLegend();setHint();draw();if((was==='set')!==(S.tab==='set'))setTimeout(function(){V.user=false;resize();},30);});});
+
+/* ---------- rooms drawn from the site videos ---------- */
+var ROOMS=[],RM={id:null,v:'doll',i:0,k:null};
+var RTAG={v:['tagv','من الفيديو'],e:['tage','تقديري'],w:['tagw','تنبيه']};
+function roomById(id){for(var i=0;i<ROOMS.length;i++)if(ROOMS[i].id===id)return ROOMS[i];return null;}
+function roomCamName(r){var c=camById(r.cam);return c?(c.pt?'نقطة '+c.pt+' ('+c.id.replace('CAM-','كاميرا ')+')':c.id):'';}
+function renderRooms(){var h='';ROOMS.forEach(function(r){var n=r.real?r.real.length:0;
+    h+='<button type="button" class="rmcard" data-room="'+esc(r.id)+'"><img src="'+esc(r.doll.src)+'" alt="" loading="lazy" width="112" height="70"><span><b>'+esc(r.name)+'</b><small>'+esc(roomCamName(r))+'</small><small>'+r.notes.length+' ملاحظات'+(n?' · '+n+' صور من الموقع':'')+'</small></span></button>';});
+  $('roomlist').innerHTML=h||'<p class="tip">لا توجد غرف مرسومة في هذه النسخة.</p>';}
+function roomShow(){var r=roomById(RM.id);if(!r)return;var n=r.real?r.real.length:0;if(RM.v==='real'&&!n)RM.v='doll';var v=RM.v,c=camById(r.cam);
+  if(RM.i>=n)RM.i=0;var im=v==='doll'?r.doll:v==='cam'?r.view:r.real[RM.i];
+  [].forEach.call($('rm-seg').children,function(b){b.setAttribute('aria-pressed',b.dataset.v===v);if(b.dataset.v==='real')b.hidden=!n;});$('rm-seg').classList.toggle('two',!n);
+  var w=$('rm-wrap');w.style.aspectRatio=im.w+' / '+im.h;w.style.setProperty('--ar',(im.w/im.h).toFixed(4));
+  var g=$('rm-img');if(g.getAttribute('src')!==im.src)g.src=im.src;
+  g.alt=v==='doll'?'رسم ثلاثي الأبعاد: '+r.name:v==='cam'?'ما تراه كاميرا '+r.name:'صورة من الموقع: '+r.name;
+  var d='',l='',k=0;r.notes.forEach(function(nt){var tg=RTAG[nt.s]||RTAG.e,num=nt.at?++k:0;
+    if(nt.at&&v==='doll')d+='<button type="button" class="rmdot'+(RM.k===nt.k?' on':'')+'" data-k="'+esc(nt.k)+'" style="left:'+(nt.at[0]*100).toFixed(2)+'%;top:'+(nt.at[1]*100).toFixed(2)+'%" aria-label="ملاحظة '+num+'">'+num+'</button>';
+    l+='<li'+(nt.at?' data-k="'+esc(nt.k)+'"':'')+(nt.at&&RM.k===nt.k?' class="on"':'')+'><span class="n'+(nt.at?'':' none')+'">'+(nt.at?num:'•')+'</span><div>'+esc(nt.t)+' <span class="'+tg[0]+'">'+tg[1]+'</span></div></li>';});
+  $('rm-dots').innerHTML=d;$('rm-notes').innerHTML=l;
+  $('rm-nav').hidden=!(v==='real'&&n>1);$('rm-count').textContent=v==='real'?(RM.i+1)+' / '+n:'';
+  $('rm-cap').textContent=v==='doll'?'رسم Blender من فيديو الموقع '+r.video+'. توضيحي وليس قياسًا. اضغط رقمًا لقراءة ملاحظته.'+(n?'':' صور الموقع غير معروضة في هذه النسخة.')
+    :v==='cam'?r.viewNote:'لقطة من فيديو الموقع '+r.video+' ('+(RM.i+1)+' من '+n+'). اللقطات التي يظهر فيها أشخاص مستبعدة.';
+  $('rm-camsel').hidden=$('rm-pov').hidden=!c;}
+function roomOpen(id){var r=roomById(id);if(!r)return;RM={id:id,v:'doll',i:0,k:null};$('rm-h').textContent=r.name;roomShow();$('roomdlg').hidden=false;$('rm-close').focus();}
+function roomClose(){$('roomdlg').hidden=true;$('rm-img').removeAttribute('src');}
+function roomPick(k){RM.k=RM.k===k?null:k;roomShow();if(RM.k){var li=$('rm-notes').querySelector('li.on');if(li&&li.scrollIntoView)li.scrollIntoView({block:'nearest'});}}
+function roomStep(dn){var r=roomById(RM.id),n=r&&r.real?r.real.length:0;if(RM.v!=='real'||n<2)return;RM.i=(RM.i+dn+n)%n;roomShow();}
+$('roomlist').addEventListener('click',function(e){var b=e.target.closest('.rmcard');if(b)roomOpen(b.dataset.room);});
+$('rm-close').addEventListener('click',roomClose);
+$('roomdlg').addEventListener('click',function(e){if(e.target===this)roomClose();});
+document.addEventListener('keydown',function(e){if($('roomdlg').hidden)return;if(e.key==='Escape'){e.stopPropagation();roomClose();}else if(e.key==='ArrowLeft')roomStep(1);else if(e.key==='ArrowRight')roomStep(-1);},true);
+$('rm-seg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;RM.v=b.dataset.v;roomShow();});
+$('rm-dots').addEventListener('click',function(e){var b=e.target.closest('.rmdot');if(b)roomPick(b.dataset.k);});
+$('rm-notes').addEventListener('click',function(e){var li=e.target.closest('li[data-k]');if(!li)return;if(RM.v!=='doll')RM.v='doll';roomPick(li.dataset.k);});
+$('rm-prev').addEventListener('click',function(){roomStep(-1);});$('rm-next').addEventListener('click',function(){roomStep(1);});
+$('rm-go').addEventListener('click',function(){var r=roomById(RM.id);roomClose();if(!r)return;for(var i=0;i<M.zones.length;i++)if(M.zones[i][0]===r.zone){$('zonejump').value=String(i);$('zonejump').dispatchEvent(new Event('change'));break;}});
+$('rm-camsel').addEventListener('click',function(){var r=roomById(RM.id);roomClose();if(!r||!camById(r.cam))return;$('t-cams').click();select(r.cam);});
+$('rm-pov').addEventListener('click',function(){var r=roomById(RM.id);roomClose();if(!r||!camById(r.cam))return;$('t-cams').click();select(r.cam);setView('3d');T3.pov(r.cam);});
 
 /* ---------- report ---------- */
 function renderReport(){
@@ -1008,6 +1099,7 @@ var T3={ready:false,povId:null};
       if(st[5]===st[6]){gObj.add(box(st[0],st[1],st[2],st[3],0,st[5],0x7a5034,1));return;}
       for(var i=0;i<n;i++){var L=st[3]-st[1],a,b;if(st[4]==='n'){a=st[1]+L*i/n;b=st[1]+L*(i+1)/n;}else{b=st[3]-L*i/n;a=st[3]-L*(i+1)/n;}
         gObj.add(box(st[0],a,st[2],b,0,st[5]+dz*(i+1),i%2?0x8a5a3a:0x7f5335,1));}});
+    if(S.layers.obj)(M.furn||[]).forEach(function(f){gObj.add(box(f[0],f[1],f[2],f[3],f[4],f[5],new THREE.Color(f[6]),1));});
     S.objects.forEach(function(o){var c=M.cats[o.cat]||M.cats.machine,h=objH(o),x1=Math.min(o.x1,o.x2),x2=Math.max(o.x1,o.x2),y1=Math.min(o.y1,o.y2),y2=Math.max(o.y1,o.y2);
       gObj.add(box(x1,y1,x2,y2,0,h,new THREE.Color(c.c),1));
       if(o.name&&S.layers.lab){var lb=label(o.name.split(' ')[0],false,o.name.length>2?o.name:'');lb.position.copy(W3((x1+x2)/2,(y1+y2)/2,h+1.1));gObj.add(lb);}});
@@ -1091,6 +1183,7 @@ var T3={ready:false,povId:null};
   function lvOf(v){return v>=250?4:v>=125?3:v>=62.5?2:v>=25?1:0;}
   function solidAt(x,y){if(x<0.4||y<0.4||x>M.W-0.4||y>M.H-0.4)return true;var i;
     for(i=0;i<S.objects.length;i++){var o=S.objects[i];if(x>Math.min(o.x1,o.x2)-0.25&&x<Math.max(o.x1,o.x2)+0.25&&y>Math.min(o.y1,o.y2)-0.25&&y<Math.max(o.y1,o.y2)+0.25)return true;}
+    var fl=M.furn||[];for(i=0;i<fl.length;i++){var f=fl[i];if(f[4]<1&&f[5]>0.3&&x>f[0]-0.1&&x<f[2]+0.1&&y>f[1]-0.1&&y<f[3]+0.1)return true;}
     var sl=M.stairs||[];for(i=0;i<sl.length;i++){var q=sl[i];if(x>q[0]-0.2&&x<q[2]+0.2&&y>q[1]-0.2&&y<q[3]+0.2)return true;}
     var ws=wallsNow();for(i=0;i<ws.length;i++){var w=ws[i],dx=w[2]-w[0],dy=w[3]-w[1],l2=dx*dx+dy*dy,t=l2?Math.max(0,Math.min(1,((x-w[0])*dx+(y-w[1])*dy)/l2)):0,px=w[0]+t*dx-x,py=w[1]+t*dy-y;if(px*px+py*py<0.09)return true;}
     return false;}
@@ -1490,6 +1583,7 @@ Promise.all([fetch('plan.json').then(function(r){return r.json();}),fetch('cams.
   S.cams=S.scen==='current'?mergeList(DEFAULTS.current,effOv('cams'),'cams'):(STORE.proposal||clone(DEFAULTS.proposal));snapCommitted();
   M.zones.forEach(function(z,i){var o=document.createElement('option');o.value=i;o.textContent=z[1];$('zonejump').appendChild(o);var o2=document.createElement('option');o2.value=z[0];o2.textContent=z[1];$('f-zone').appendChild(o2);});
   var oe=document.createElement('option');oe.value='ext';oe.textContent='خارجي';$('f-zone').appendChild(oe);
+  fetch('rooms.json').then(function(r){return r.ok?r.json():{rooms:[]};}).catch(function(){return {rooms:[]};}).then(function(j){ROOMS=(j&&j.rooms)||[];renderRooms();});
   updatePlanHide();renderObjEditor();renderObjList();NETS=effNet();$('netk').value=String(NETS.k);start();setSave();initShared();firstHelp();
 }).catch(function(){$('hint').textContent='تعذّر تحميل بيانات المخطط. أعد فتح الصفحة.';});
 })();

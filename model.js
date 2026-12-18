@@ -14,15 +14,35 @@
     // south-west workshop
     [8.5, 17.2, 34.0, 17.2, 'i'], [34.0, 0, 34.0, 17.2, 'i'],
     // office block
-    [0, 26.0, 8.5, 26.0, 'i'], [10.6, 26.0, 17.0, 26.0, 'i'],
-    [17.0, 26.0, 17.0, 34.6, 'i'], [17.0, 35.5, 17.0, 36.3, 'i'], [17.0, 37.3, 17.0, 40.15, 'i'],
+    [0, 26.0, 8.5, 26.0, 'i'], [10.6, 26.0, 12.9, 26.0, 'i'],
+    [17.0, 30.4, 17.0, 34.6, 'i'], [17.0, 35.5, 17.0, 36.3, 'i'], [17.0, 37.3, 17.0, 40.15, 'i'],
     [0, 35.6, 5.2, 35.6, 'i'], [6.2, 35.6, 8.5, 35.6, 'i'], [11.5, 35.6, 17.0, 35.6, 'i'],
     [8.5, 35.6, 8.5, 40.15, 'i'], [11.5, 35.6, 11.5, 40.15, 'i'],
     // unnamed enclosed area on the south wall
     [67.8, 5.5, 93.2, 5.5, 'i'], [67.8, 0, 67.8, 5.5, 'i'], [93.2, 0, 93.2, 5.5, 'i'], [72.9, 0, 72.9, 5.5, 'i'],
     // hall partitions drawn in blue on the 17 Dec sheet, confirmed by Belal as walls
-    [12.9, 26.0, 12.9, 35.6, 'i'], [7.8, 30.4, 16.3, 30.4, 'i']
+    [12.9, 30.4, 12.9, 35.6, 'i'], [7.8, 30.4, 12.9, 30.4, 'i'],
+    // office rooms seen on site (Belal's videos, 18 Dec 2026). kind o: office wall, g: glass above a 1 m panel,
+    // f: frosted glass. Glass counts as a wall for coverage: at night a camera's infrared reflects on it, and a
+    // camera is not planned to watch through it. Doors and the cabin's window side are estimates from the videos.
+    // the glass office south-east of the office block (camera 8's room): glass to the hall and the corridor, frosted to the west
+    [12.9, 26.0, 17.0, 26.0, 'g'], [17.0, 26.0, 17.0, 28.2, 'g'], [17.0, 29.2, 17.0, 30.4, 'g'],
+    [12.9, 30.4, 16.3, 30.4, 'g'], [12.9, 26.0, 12.9, 30.4, 'f'],
+    // the manager's office cabin, B01 in the drawing (camera 32's room): windows along the hall side
+    [25.3, 38.4, 37.0, 38.4, 'o'], [25.3, 32.5, 25.3, 38.4, 'o'], [37.0, 32.5, 37.0, 38.4, 'o'],
+    [25.3, 32.5, 25.8, 32.5, 'g'], [26.8, 32.5, 37.0, 32.5, 'g']
   ];
+  // rooms with a ceiling: a camera inside is mounted under it
+  M.rooms = [
+    ['B01', 'مكتب المدير', 25.3, 32.5, 37.0, 38.4, 3.0],
+    ['OF5', 'المكتب الزجاجي', 12.9, 26.0, 17.0, 30.4, 3.0]
+  ];
+  M.roomAt = function (x, y) {
+    for (var i = 0; i < M.rooms.length; i++) { var r = M.rooms[i]; if (x >= r[2] && x <= r[4] && y >= r[3] && y <= r[5]) return r; }
+    return null;
+  };
+  // objects that became something else and must not come back from an old saved copy
+  M.retired = { objs: { B01: 'صارت مكتب المدير' } };
 
   // Openings (for drawing and for entrance cameras) [x1,y1,x2,y2,type,label]
   M.doors = [
@@ -32,7 +52,10 @@
     [48.9, 40.15, 49.9, 40.15, 'door', 'باب أفراد 1'],
     [64.6, 40.15, 65.6, 40.15, 'door', 'باب أفراد 2'],
     [86.4, 40.15, 87.4, 40.15, 'door', 'باب أفراد 3'],
-    [0.3, 17.2, 8.5, 17.2, 'gate', 'باب الورشة المنزلق']
+    [0.3, 17.2, 8.5, 17.2, 'gate', 'باب الورشة المنزلق'],
+    // room doors: positions estimated from the videos, so drawn without a name
+    [17.0, 28.2, 17.0, 29.2, 'door', ''], [16.3, 30.4, 17.0, 30.4, 'door', ''],
+    [25.8, 32.5, 26.8, 32.5, 'door', '']
   ];
 
   // Zones for statistics [id,name,x1,y1,x2,y2] (first match wins)
@@ -40,10 +63,12 @@
     ['of1', 'مكتب (شمال غرب)', 0, 35.6, 8.5, 40.15],
     ['st', 'الدرج', 8.5, 35.6, 11.5, 40.15],
     ['of2', 'غرفة بجوار الدرج', 11.5, 35.6, 17.0, 40.15],
+    ['OF5', 'المكتب الزجاجي', 12.9, 26.0, 17.0, 30.4],
     ['hall', 'القاعة بجوار المكاتب', 0, 26.0, 17.0, 35.6],
     ['sw', 'الورشة الجنوبية الغربية', 0, 0, 34.0, 17.2],
     ['sr', 'حيّز مغلق غير مسمّى (جنوب)', 67.8, 0, 93.2, 5.5],
     ['west', 'المدخل الغربي والممر', 0, 17.2, 18.5, 26.0],
+    ['B01', 'مكتب المدير', 25.3, 32.5, 37.0, 38.4],
     ['p1', 'الإنتاج — غرب (C–G)', 17.0, 0, 67.75, 40.15],
     ['p2', 'الإنتاج — وسط (G–K)', 67.75, 0, 101.55, 40.15],
     ['p3', 'الدهان والتشطيب — شرق (K–O)', 101.55, 0, 135.45, 40.15]
@@ -65,7 +90,6 @@
 
   // Equipment boxes [id,cat,x1,y1,x2,y2]
   M.objects = [
-    ['B01', 'booth', 25.3, 32.5, 37.0, 38.4],
     ['M01', 'machine', 28.0, 28.2, 31.9, 30.3, '6 Hg star'], ['M02', 'machine', 32.8, 28.2, 36.7, 30.3, '7 Harsle'],
     ['M03', 'machine', 38.4, 33.7, 40.6, 37.0, '8 Door cutting machine'],
     ['M06', 'machine', 43.5, 37.7, 45.9, 39.0], ['M07', 'machine', 46.4, 37.7, 48.8, 39.0],
